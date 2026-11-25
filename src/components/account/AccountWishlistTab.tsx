@@ -78,7 +78,7 @@ export const AccountWishlistTab: React.FC<AccountWishlistTabProps> = ({
   return (
     <View style={styles.listContainer}>
       {items.map((wishlistItem) => {
-        const listing = wishlistItem.listing;
+        const listing = wishlistItem.listing || (wishlistItem as any);
         if (!listing) return null;
 
         const primaryImg = listing.media?.[0]?.url || listing.media?.[0]?.thumbnailKey;

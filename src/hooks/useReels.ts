@@ -11,6 +11,7 @@ import { queryClient } from '../providers/QueryProvider';
 export const REEL_QUERY_KEYS = {
   all: ['reels'] as const,
   feed: (params?: ListReelsQuery) => [...REEL_QUERY_KEYS.all, 'feed', params] as const,
+  saved: (page?: number, limit?: number) => [...REEL_QUERY_KEYS.all, 'saved', page, limit] as const,
   detail: (id: string) => [...REEL_QUERY_KEYS.all, 'detail', id] as const,
   comments: (id: string) => [...REEL_QUERY_KEYS.all, 'comments', id] as const,
 };
@@ -19,6 +20,14 @@ export const useReelsQuery = (params?: ListReelsQuery) => {
   return useQuery({
     queryKey: REEL_QUERY_KEYS.feed(params),
     queryFn: () => reelsService.getReels(params),
+  });
+};
+
+export const useSavedReelsQuery = (page = 1, limit = 20, enabled = true) => {
+  return useQuery({
+    queryKey: REEL_QUERY_KEYS.saved(page, limit),
+    queryFn: () => reelsService.getSavedReels(page, limit),
+    enabled,
   });
 };
 

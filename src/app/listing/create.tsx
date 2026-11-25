@@ -5,10 +5,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
@@ -16,7 +16,7 @@ import { AppHeader } from '../../components/ui/AppHeader';
 import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { Badge } from '../../components/ui/Badge';
-import { palette, radii, spacing, typography } from '../../constants/tokens';
+import { palette, radii, spacing, typography, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useCategoriesQuery } from '../../hooks/useCategories';
 import { useCreateListingMutation, LISTING_QUERY_KEYS } from '../../hooks/useListings';
@@ -243,7 +243,7 @@ export default function CreateListingScreen() {
       // ── Step 3: Redirect to newly created listing ───────────
       setUploadStatusText('Product created! Redirecting...');
       Alert.alert(
-        'Success! 🎉',
+        'Success!',
         selectedReelVideoUri
           ? 'Your product listing and video reel are now live on Bazarr 360!'
           : 'Your product listing has been published!',
@@ -355,7 +355,13 @@ export default function CreateListingScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photosScrollList}>
                 {selectedPhotos.map((photo, index) => (
                   <View key={photo.uri + index} style={styles.multiPhotoCard}>
-                    <Image source={{ uri: photo.uri }} style={styles.multiPhotoThumb} resizeMode="cover" />
+                    <ExpoImage
+                      source={{ uri: photo.uri }}
+                      style={styles.multiPhotoThumb}
+                      contentFit="cover"
+                      placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                      transition={200}
+                    />
                     {index === 0 && (
                       <View style={styles.coverBadge}>
                         <Text style={styles.coverBadgeText}>COVER</Text>

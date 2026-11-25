@@ -24,6 +24,8 @@ import { useAuthStore } from '../../stores/useAuthStore';
 import { useUpdateProfileMutation } from '../../hooks/useUser';
 import { authService } from '../../services/auth.service';
 import { Locale } from '../../types/common';
+import { openExternalUrl } from '../../utils/openExternalUrl';
+import { LEGAL_URLS, SUPPORT_EMAIL } from '../../constants/urls';
 import {
   ArrowLeft,
   MapPin,
@@ -40,6 +42,7 @@ import {
   X,
   Smartphone,
   Lock,
+  ExternalLink,
 } from 'lucide-react-native';
 
 const LANGUAGES: { code: Locale; label: string; nativeName: string }[] = [
@@ -371,36 +374,84 @@ export default function SettingsScreen() {
         <Card variant="outlined" style={styles.cardOutlined}>
           <TouchableOpacity
             style={styles.settingRow}
-            onPress={() => router.push('/legal/privacy' as never)}
+            onPress={() => openExternalUrl(LEGAL_URLS.PRIVACY_POLICY)}
             activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="Open Privacy Policy on official website"
           >
             <View style={styles.settingTextContainer}>
               <Text style={styles.settingTitle}>Privacy Policy</Text>
-              <Text style={styles.settingSubtitle}>How Bazarr 360 collects, protects, and uses your data</Text>
+              <Text style={styles.settingSubtitle}>How Bazarr360 collects, protects, and uses your data</Text>
             </View>
-            <ChevronRight size={18} color={palette.slate400} />
+            <ExternalLink size={16} color={palette.slate400} />
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.settingRow}
-            onPress={() => router.push('/legal/terms' as never)}
+            onPress={() => openExternalUrl(LEGAL_URLS.TERMS_AND_CONDITIONS)}
             activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="Open Terms and Conditions on official website"
           >
             <View style={styles.settingTextContainer}>
               <Text style={styles.settingTitle}>Terms & Conditions</Text>
-              <Text style={styles.settingSubtitle}>User agreement, marketplace rules, and policies</Text>
+              <Text style={styles.settingSubtitle}>User agreement, marketplace rules, and community policies</Text>
             </View>
-            <ChevronRight size={18} color={palette.slate400} />
+            <ExternalLink size={16} color={palette.slate400} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.settingRow, styles.rowLast]}
-            onPress={() => router.push('/support' as never)}
+            style={styles.settingRow}
+            onPress={() => openExternalUrl(LEGAL_URLS.REFUND_POLICY)}
             activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="Open Refund and Cancellation Policy on official website"
           >
             <View style={styles.settingTextContainer}>
-              <Text style={styles.settingTitle}>Help Center & Contact Us</Text>
-              <Text style={styles.settingSubtitle}>support@bazarr360.in</Text>
+              <Text style={styles.settingTitle}>Refund & Cancellation Policy</Text>
+              <Text style={styles.settingSubtitle}>Peer-to-peer transaction guidelines and coin ledger info</Text>
+            </View>
+            <ExternalLink size={16} color={palette.slate400} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.settingRow}
+            onPress={() => openExternalUrl(LEGAL_URLS.COOKIE_POLICY)}
+            activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="Open Cookie Policy on official website"
+          >
+            <View style={styles.settingTextContainer}>
+              <Text style={styles.settingTitle}>Cookie Policy</Text>
+              <Text style={styles.settingSubtitle}>Token authentication and local storage practices</Text>
+            </View>
+            <ExternalLink size={16} color={palette.slate400} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.settingRow}
+            onPress={() => openExternalUrl(LEGAL_URLS.CONTACT_US)}
+            activeOpacity={0.7}
+            accessibilityRole="link"
+            accessibilityLabel="Open Contact Us on official website"
+          >
+            <View style={styles.settingTextContainer}>
+              <Text style={styles.settingTitle}>Contact Us (Web)</Text>
+              <Text style={styles.settingSubtitle}>Official support desk and headquarters in Pune, India</Text>
+            </View>
+            <ExternalLink size={16} color={palette.slate400} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.settingRow}
+            onPress={() => router.push('/support' as never)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Open in-app Help Center and FAQs"
+          >
+            <View style={styles.settingTextContainer}>
+              <Text style={styles.settingTitle}>In-App Help Center & FAQ</Text>
+              <Text style={styles.settingSubtitle}>Quick answers and direct email support ({SUPPORT_EMAIL})</Text>
             </View>
             <ChevronRight size={18} color={palette.slate400} />
           </TouchableOpacity>
@@ -409,10 +460,12 @@ export default function SettingsScreen() {
             style={[styles.settingRow, styles.rowLast]}
             onPress={() => router.push('/settings/privacy' as never)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Open Account Privacy and Deletion settings"
           >
             <View style={styles.settingTextContainer}>
               <Text style={styles.settingTitle}>Account Privacy & Deletion</Text>
-              <Text style={styles.settingSubtitle}>Review privacy choices or request account deletion</Text>
+              <Text style={styles.settingSubtitle}>30-day deletion commitment, privacy choices, and requests</Text>
             </View>
             <ChevronRight size={18} color={palette.slate400} />
           </TouchableOpacity>

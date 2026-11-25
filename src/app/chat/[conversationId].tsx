@@ -24,6 +24,8 @@ import { useChatAttachments } from '../../hooks/useChatAttachments';
 import { AttachmentButton } from '../../components/chat/AttachmentButton';
 import { ImagePreview } from '../../components/chat/ImagePreview';
 import { ImageMessageBubble } from '../../components/chat/ImageMessageBubble';
+import * as DropdownMenu from '../../components/ui/AppDropdownMenu';
+import { MoreVertical, User, Tag, MessageCircle, Send } from 'lucide-react-native';
 
 export default function ChatConversationScreen() {
   const { conversationId, fromListing } = useLocalSearchParams<{
@@ -131,7 +133,11 @@ export default function ChatConversationScreen() {
         </TouchableOpacity>
 
         <View style={styles.headerAvatar}>
-          <Text style={styles.headerAvatarText}>{otherName[0]?.toUpperCase() || '👤'}</Text>
+          {otherName[0]?.toUpperCase() ? (
+            <Text style={styles.headerAvatarText}>{otherName[0].toUpperCase()}</Text>
+          ) : (
+            <User size={18} color={palette.brand600} />
+          )}
         </View>
 
         <View style={styles.headerInfo}>
@@ -140,6 +146,57 @@ export default function ChatConversationScreen() {
           </Text>
           <Text style={styles.headerSubtext}>Active in Marketplace</Text>
         </View>
+
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger>
+            <TouchableOpacity style={styles.headerMenuButton} accessibilityLabel="More chat options">
+              <MoreVertical size={20} color={palette.slate700} />
+            </TouchableOpacity>
+          </DropdownMenu.Trigger>
+
+          <DropdownMenu.Content>
+            {conversation?.listing && (
+              <DropdownMenu.Item
+                key="view-ad"
+                onSelect={() => router.push(`/listing/${conversation.listing?.id}`)}
+              >
+                <DropdownMenu.ItemTitle>View Ad Details</DropdownMenu.ItemTitle>
+                <DropdownMenu.ItemIcon ios={{ name: 'tag' }} />
+              </DropdownMenu.Item>
+            )}
+
+            {otherParticipant?.userId && (
+              <DropdownMenu.Item
+                key="view-profile"
+                onSelect={() => router.push(`/profile/${otherParticipant.userId}`)}
+              >
+                <DropdownMenu.ItemTitle>View Seller Profile</DropdownMenu.ItemTitle>
+                <DropdownMenu.ItemIcon ios={{ name: 'person' }} />
+              </DropdownMenu.Item>
+            )}
+
+            <DropdownMenu.Item
+              key="safety"
+              onSelect={() => {
+                alert('Safety Tip: Never send advance payment before inspecting the item in person.');
+              }}
+            >
+              <DropdownMenu.ItemTitle>Safety Tips</DropdownMenu.ItemTitle>
+              <DropdownMenu.ItemIcon ios={{ name: 'shield' }} />
+            </DropdownMenu.Item>
+
+            <DropdownMenu.Item
+              key="report-user"
+              destructive
+              onSelect={() => {
+                alert('User reported. Our safety moderation team will review this conversation.');
+              }}
+            >
+              <DropdownMenu.ItemTitle>Report or Block</DropdownMenu.ItemTitle>
+              <DropdownMenu.ItemIcon ios={{ name: 'exclamationmark.triangle' }} />
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
       </View>
 
       {/* Linked Listing Header Banner (if linked to an item) */}
@@ -149,7 +206,7 @@ export default function ChatConversationScreen() {
           onPress={() => router.push(`/listing/${conversation.listing?.id}`)}
           activeOpacity={0.85}
         >
-          <Text style={styles.listingIcon}>🏷️</Text>
+          <Tag size={16} color={palette.brand600} style={styles.listingIcon} />
           <View style={styles.listingBannerContent}>
             <Text style={styles.listingBannerTitle} numberOfLines={1}>
               {conversation.listing.title}
@@ -170,7 +227,7 @@ export default function ChatConversationScreen() {
         </View>
       ) : messages.length === 0 ? (
         <View style={styles.centered}>
-          <Text style={styles.emptyIcon}>💬</Text>
+          <MessageCircle size={48} color={palette.slate300} style={styles.emptyIcon} />
           <Text style={styles.emptyTitle}>Say Hello!</Text>
           <Text style={styles.emptySubtitle}>
             Send a message to ask about condition, negotiate pricing, or schedule a pickup.
@@ -240,7 +297,7 @@ export default function ChatConversationScreen() {
           {isSending || attachments.isSendingImage ? (
             <ActivityIndicator size="small" color={palette.pureWhite} />
           ) : (
-            <Text style={styles.sendIcon}>➤</Text>
+            <Send size={16} color={palette.pureWhite} style={styles.sendIcon} />
           )}
         </TouchableOpacity>
       </View>
@@ -298,6 +355,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: palette.slate500,
   },
+  headerMenuButton: {
+    padding: 6,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   listingBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -309,7 +372,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   listingIcon: {
-    fontSize: 18,
+    marginRight: 2,
   },
   listingBannerContent: {
     flex: 1,
@@ -413,8 +476,6 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   sendIcon: {
-    color: palette.pureWhite,
-    fontSize: 16,
     marginLeft: 2,
   },
   centered: {
@@ -436,7 +497,6 @@ const styles = StyleSheet.create({
     color: palette.slate500,
   },
   emptyIcon: {
-    fontSize: 48,
     marginBottom: spacing.sm,
   },
   emptyTitle: {

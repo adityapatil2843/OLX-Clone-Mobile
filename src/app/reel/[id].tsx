@@ -11,7 +11,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinary';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette, radii, spacing } from '../../constants/tokens';
+import { palette, radii, spacing, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useReelDetailQuery } from '../../hooks/useReels';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { formatCurrencyINR } from '../../utils/formatters';
@@ -20,9 +20,9 @@ import { Reel } from '../../services/reels.service';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { BoostModal } from '../../components/boost/BoostModal';
 
-type NormalizedStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
+export type NormalizedStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
 
-function normalizeReelStatus(item: Reel): NormalizedStatus {
+export function normalizeReelStatus(item: Reel): NormalizedStatus {
   const s = (item.status || '').toUpperCase();
   if (s === 'READY' || s === 'PUBLISHED') return 'READY';
   if (s === 'FAILED') return 'FAILED';
@@ -33,7 +33,7 @@ function normalizeReelStatus(item: Reel): NormalizedStatus {
   return 'PROCESSING';
 }
 
-function ReadySingleVideoPlayer({
+export function ReadySingleVideoPlayer({
   reel,
   isScreenFocused,
   isAppActive,
@@ -142,7 +142,8 @@ function ReadySingleVideoPlayer({
           source={{ uri: optimizeCloudinaryUrl(posterUrl) }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
-          transition={150}
+          placeholder={{ blurhash: imagePlaceholderBlurhash }}
+          transition={200}
         />
       ) : (
         <View style={[StyleSheet.absoluteFill, styles.centered]}>
@@ -268,7 +269,8 @@ export default function SingleReelScreen() {
               source={{ uri: optimizeCloudinaryUrl(posterUrl) }}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
-              transition={150}
+              placeholder={{ blurhash: imagePlaceholderBlurhash }}
+              transition={200}
             />
           )}
           <View style={styles.dimmedOverlay} />
@@ -290,7 +292,8 @@ export default function SingleReelScreen() {
               source={{ uri: optimizeCloudinaryUrl(posterUrl) }}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
-              transition={150}
+              placeholder={{ blurhash: imagePlaceholderBlurhash }}
+              transition={200}
             />
           )}
           <View style={styles.dimmedOverlay} />

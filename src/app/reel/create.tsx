@@ -41,13 +41,14 @@ import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { AppHeader } from '../../components/ui/AppHeader';
 import { AppButton } from '../../components/ui/AppButton';
 import { Badge } from '../../components/ui/Badge';
-import { palette, radii, spacing, typography } from '../../constants/tokens';
+import { palette, radii, spacing, typography, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useCategoriesQuery } from '../../hooks/useCategories';
 import { useMyListingsQuery } from '../../hooks/useListings';
 import { REEL_QUERY_KEYS } from '../../hooks/useReels';
 import { reelsService } from '../../services/reels.service';
 import { mediaService } from '../../services/media.service';
+import { detectCurrentLocation } from '../../services/location.service';
 import { queryClient } from '../../providers/QueryProvider';
 import { formatCurrencyINR } from '../../utils/formatters';
 import { logger } from '../../utils/logger';
@@ -81,6 +82,22 @@ export default function CreateReelScreen() {
   );
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+
+  const handleDetectLocation = async () => {
+    setIsDetectingLocation(true);
+    try {
+      const res = await detectCurrentLocation();
+      if (res.success && (res.district || res.state)) {
+        setLocationText([res.district, res.state].filter(Boolean).join(', '));
+      } else {
+        Alert.alert('Location Notice', 'Could not detect location automatically. Please enter your city.');
+      }
+    } catch {
+      Alert.alert('Location Error', 'Failed to detect location.');
+    } finally {
+      setIsDetectingLocation(false);
+    }
+  };
 
   // Player preview state
   const [isPlaying, setIsPlaying] = useState(true);
@@ -886,6 +903,8 @@ export default function CreateReelScreen() {
                       source={{ uri: selectedListing.media[0].url }}
                       style={styles.attachedListingThumb}
                       contentFit="cover"
+                      placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                      transition={200}
                     />
                   ) : (
                     <View style={styles.attachedListingThumbPlaceholder}>

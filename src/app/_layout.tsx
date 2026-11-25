@@ -61,6 +61,7 @@ function RootNavigation() {
       <Stack.Screen name="reel/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="reel/create" options={{ headerShown: false }} />
       <Stack.Screen name="reel/index" options={{ headerShown: false }} />
+      <Stack.Screen name="reels/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="chat/[conversationId]" options={{ headerShown: false }} />
       <Stack.Screen name="profile/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="search/index" options={{ headerShown: false }} />

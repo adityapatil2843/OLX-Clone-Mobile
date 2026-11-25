@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
@@ -7,8 +8,10 @@ import { AppHeader } from '../../components/ui/AppHeader';
 import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { PasswordInput } from '../../components/PasswordInput';
-import { palette, radii, spacing, typography } from '../../constants/tokens';
+import { palette, radii, spacing, typography, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { authService } from '../../services/auth.service';
+import { openExternalUrl } from '../../utils/openExternalUrl';
+import { LEGAL_URLS } from '../../constants/urls';
 import { ArrowLeft } from 'lucide-react-native';
 
 export default function LoginScreen() {
@@ -49,10 +52,12 @@ export default function LoginScreen() {
 
       <View style={styles.content}>
         <View style={styles.titleContainer}>
-          <Image
+          <ExpoImage
             source={require('../../../assets/images/icon.png')}
             style={styles.logoImage}
-            resizeMode="contain"
+            contentFit="contain"
+            placeholder={{ blurhash: imagePlaceholderBlurhash }}
+            transition={200}
           />
           <Text style={styles.title}>{t('auth.loginTitle', 'Welcome to Bazarr 360')}</Text>
           <Text style={styles.subtitle}>
@@ -77,6 +82,8 @@ export default function LoginScreen() {
             }}
             keyboardType="email-address"
             autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
           />
 
           <PasswordInput
@@ -87,7 +94,7 @@ export default function LoginScreen() {
               setPassword(val);
               if (error) setError('');
             }}
-            autoComplete="password"
+            autoComplete="current-password"
             textContentType="password"
           />
 
@@ -107,6 +114,31 @@ export default function LoginScreen() {
           <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
             <Text style={styles.registerLink}>Register</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Legal Consent */}
+        <View style={styles.legalConsentContainer}>
+          <Text style={styles.legalConsentText}>
+            By continuing, you agree to our{' '}
+            <Text
+              style={styles.legalLink}
+              onPress={() => openExternalUrl(LEGAL_URLS.TERMS_AND_CONDITIONS)}
+              accessibilityRole="link"
+              accessibilityLabel="Terms and Conditions"
+            >
+              Terms &amp; Conditions
+            </Text>{' '}
+            and{' '}
+            <Text
+              style={styles.legalLink}
+              onPress={() => openExternalUrl(LEGAL_URLS.PRIVACY_POLICY)}
+              accessibilityRole="link"
+              accessibilityLabel="Privacy Policy"
+            >
+              Privacy Policy
+            </Text>
+            .
+          </Text>
         </View>
       </View>
     </ScreenContainer>
@@ -166,5 +198,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: palette.brand600,
+  },
+  legalConsentContainer: {
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+  },
+  legalConsentText: {
+    fontSize: 12,
+    color: palette.slate500,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  legalLink: {
+    color: '#002f34',
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
 });

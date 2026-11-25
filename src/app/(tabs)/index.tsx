@@ -13,13 +13,14 @@ import {
   ViewToken,
   AppState,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Image as ExpoImage } from 'expo-image';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinary';
-import { palette, radii, spacing } from '../../constants/tokens';
+import { palette, radii, spacing, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useAuthStore } from '../../stores/useAuthStore';
 import {
   useReelsQuery,
@@ -207,7 +208,13 @@ function ReadyReelPlayer({
     <>
       {/* Background Poster / Thumbnail while loading or as fallback */}
       {posterUrl ? (
-        <ExpoImage source={{ uri: optimizeCloudinaryUrl(posterUrl) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        <ExpoImage
+          source={{ uri: optimizeCloudinaryUrl(posterUrl) }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          placeholder={{ blurhash: imagePlaceholderBlurhash }}
+          transition={200}
+        />
       ) : (
         <View style={[StyleSheet.absoluteFill, styles.videoFallback]}>
           <Video size={48} color={palette.slate400} strokeWidth={1.5} style={{ marginBottom: 8 }} />
@@ -264,7 +271,13 @@ function ProcessingReelView({
   return (
     <>
       {posterUrl ? (
-        <ExpoImage source={{ uri: optimizeCloudinaryUrl(posterUrl) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        <ExpoImage
+          source={{ uri: optimizeCloudinaryUrl(posterUrl) }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          placeholder={{ blurhash: imagePlaceholderBlurhash }}
+          transition={200}
+        />
       ) : (
         <View style={[StyleSheet.absoluteFill, styles.videoFallback]}>
           <Video size={48} color={palette.slate400} strokeWidth={1.5} style={{ marginBottom: 8 }} />
@@ -294,7 +307,13 @@ function FailedReelView({ item, onRetry }: { item: Reel; onRetry?: () => void })
   return (
     <>
       {posterUrl ? (
-        <ExpoImage source={{ uri: optimizeCloudinaryUrl(posterUrl) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        <ExpoImage
+          source={{ uri: optimizeCloudinaryUrl(posterUrl) }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          placeholder={{ blurhash: imagePlaceholderBlurhash }}
+          transition={200}
+        />
       ) : (
         <View style={[StyleSheet.absoluteFill, styles.videoFallback]}>
           <Video size={48} color={palette.slate400} strokeWidth={1.5} style={{ marginBottom: 8 }} />
@@ -401,8 +420,11 @@ function SingleReelPlayerComponent({
 
   const handleShare = async () => {
     try {
+      const title = item.title || item.caption || 'Product Reel';
+      const reelUrl = `https://bazarr360.in/reels/${item.id}`;
       await Share.share({
-        message: `Watch this product reel: "${item.title || item.caption || 'Product Reel'}" on Bazarr 360!`,
+        message: `${title}\n${reelUrl}`,
+        url: reelUrl,
       });
     } catch {
       // User dismissed
@@ -511,7 +533,8 @@ function SingleReelPlayerComponent({
                 source={{ uri: optimizeCloudinaryUrl(item.creator.avatarUrl) }}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
-                transition={150}
+                placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                transition={200}
               />
             ) : item.creator?.name ? (
               <Text style={styles.creatorAvatarText}>
@@ -587,7 +610,7 @@ export default function HomeScreen() {
   const [commentReel, setCommentReel] = useState<Reel | null>(null);
   const [commentText, setCommentText] = useState('');
 
-  const { data: reelsData, isLoading, refetch } = useReelsQuery();
+  const { data: reelsData, isLoading, refetch, isRefetching } = useReelsQuery();
   const reels = reelsData?.data || [];
 
   // Pause audio/video immediately when tab loses focus and resume only when tab regains focus
@@ -683,6 +706,14 @@ export default function HomeScreen() {
           keyExtractor={(item) => item.id}
           pagingEnabled
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor={palette.pureWhite}
+              colors={[palette.brand500]}
+            />
+          }
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={REELS_VIEWABILITY_CONFIG}
           windowSize={3}
@@ -745,7 +776,8 @@ export default function HomeScreen() {
                           source={{ uri: optimizeCloudinaryUrl(item.user.avatarUrl) }}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
-                          transition={150}
+                          placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                          transition={200}
                         />
                       ) : item.user?.name ? (
                         <Text style={styles.commentAvatarText}>

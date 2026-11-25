@@ -5,20 +5,43 @@
     "description": "A video-first marketplace for classifieds, reels, profiles, chat, and location discovery in India.",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo-1.png",
     "scheme": "bazaar360",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": "./assets/images/logo-1.png",
       "supportsTablet": true,
-      "bundleIdentifier": "com.bazaar360.app"
+      "bundleIdentifier": "com.bazaar360.app",
+      "associatedDomains": [
+        "applinks:bazarr360.in"
+      ]
     },
     "android": {
+      "icon": "./assets/images/logo-1.png",
       "package": "com.bazaar360.app",
+      
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#0758E5",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+  {
+    "action": "VIEW",
+    "autoVerify": true,
+    "data": [
+      {
+        "scheme": "https",
+        "host": "bazarr360.in",
+        "pathPrefix": "/reels"
+      }
+    ],
+    "category": [
+      "BROWSABLE",
+      "DEFAULT"
+    ]
+  }
+]
     },
     "web": {
       "output": "static",

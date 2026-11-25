@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Link, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Search } from 'lucide-react-native';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { palette, spacing, typography } from '../constants/tokens';
 
@@ -13,7 +14,7 @@ export default function NotFoundScreen() {
       <Stack.Screen options={{ title: 'Page Not Found', headerShown: true }} />
       <ScreenContainer scrollable={false}>
         <View style={styles.container}>
-          <Text style={styles.icon}>🔍</Text>
+          <Search size={48} color={palette.slate400} style={styles.icon} />
           <Text style={styles.title}>{t('errors.notFound', 'Page Not Found')}</Text>
           <Text style={styles.description}>
             The screen you are looking for does not exist or has been moved.
@@ -35,7 +36,6 @@ const styles = StyleSheet.create({
     padding: spacing.xxl,
   },
   icon: {
-    fontSize: 48,
     marginBottom: spacing.md,
   },
   title: {

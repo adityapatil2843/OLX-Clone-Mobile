@@ -12,6 +12,8 @@ import { PasswordInput } from '../../components/PasswordInput';
 import { LocationPicker } from '../../components/ui/LocationPicker';
 import { palette, radii, spacing, typography } from '../../constants/tokens';
 import { authService } from '../../services/auth.service';
+import { openExternalUrl } from '../../utils/openExternalUrl';
+import { LEGAL_URLS } from '../../constants/urls';
 import { ArrowLeft } from 'lucide-react-native';
 
 const registerSchema = z
@@ -118,6 +120,8 @@ export default function RegisterScreen() {
                 onChange(val);
                 if (serverError) setServerError('');
               }}
+              autoComplete="name"
+              textContentType="name"
               error={errors.name?.message}
             />
           )}
@@ -138,6 +142,8 @@ export default function RegisterScreen() {
               }}
               keyboardType="email-address"
               autoCapitalize="none"
+              autoComplete="email"
+              textContentType="emailAddress"
               error={errors.email?.message}
             />
           )}
@@ -158,6 +164,7 @@ export default function RegisterScreen() {
                 if (serverError) setServerError('');
               }}
               autoComplete="new-password"
+              textContentType="newPassword"
               error={Boolean(errors.password)}
               errorMessage={errors.password?.message}
             />
@@ -179,6 +186,7 @@ export default function RegisterScreen() {
                 if (serverError) setServerError('');
               }}
               autoComplete="new-password"
+              textContentType="newPassword"
               error={Boolean(errors.confirmPassword)}
               errorMessage={errors.confirmPassword?.message}
             />
@@ -196,6 +204,8 @@ export default function RegisterScreen() {
               onBlur={onBlur}
               onChangeText={onChange}
               keyboardType="phone-pad"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
               error={errors.phone?.message}
             />
           )}
@@ -228,6 +238,31 @@ export default function RegisterScreen() {
           <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
             <Text style={styles.loginLink}>Sign In</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Legal Consent */}
+        <View style={styles.legalConsentContainer}>
+          <Text style={styles.legalConsentText}>
+            By continuing, you agree to our{' '}
+            <Text
+              style={styles.legalLink}
+              onPress={() => openExternalUrl(LEGAL_URLS.TERMS_AND_CONDITIONS)}
+              accessibilityRole="link"
+              accessibilityLabel="Terms and Conditions"
+            >
+              Terms &amp; Conditions
+            </Text>{' '}
+            and{' '}
+            <Text
+              style={styles.legalLink}
+              onPress={() => openExternalUrl(LEGAL_URLS.PRIVACY_POLICY)}
+              accessibilityRole="link"
+              accessibilityLabel="Privacy Policy"
+            >
+              Privacy Policy
+            </Text>
+            .
+          </Text>
         </View>
       </View>
     </ScreenContainer>
@@ -285,5 +320,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: palette.brand600,
+  },
+  legalConsentContainer: {
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+  },
+  legalConsentText: {
+    fontSize: 12,
+    color: palette.slate500,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  legalLink: {
+    color: '#002f34',
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
 });

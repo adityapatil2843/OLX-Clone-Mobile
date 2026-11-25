@@ -7,6 +7,7 @@ export type BadgeVariant = 'success' | 'warning' | 'info' | 'brand' | 'default';
 export interface BadgeProps {
   label: string;
   variant?: BadgeVariant;
+  icon?: React.ReactNode;
   style?: ViewStyle;
   textStyle?: TextStyle;
 }
@@ -14,6 +15,7 @@ export interface BadgeProps {
 export const Badge: React.FC<BadgeProps> = ({
   label,
   variant = 'default',
+  icon,
   style,
   textStyle,
 }) => {
@@ -52,6 +54,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
   return (
     <View style={[styles.badge, badgeTheme.container, style]}>
+      {icon}
       <Text style={[styles.text, badgeTheme.text, textStyle]}>{label}</Text>
     </View>
   );
@@ -59,6 +62,8 @@ export const Badge: React.FC<BadgeProps> = ({
 
 const styles = StyleSheet.create({
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
     borderRadius: radii.sm,

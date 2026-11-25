@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, ActivityIndicator, Linking, Share,
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, ActivityIndicator, Linking, Share, RefreshControl,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinary';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette, radii, spacing } from '../../constants/tokens';
+import { palette, radii, spacing, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { Badge } from '../../components/ui/Badge';
 import { useListingDetailQuery } from '../../hooks/useListings';
 import { useToggleWishlistMutation } from '../../hooks/useWishlist';
 import { useCreateConversationMutation } from '../../hooks/useChat';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { formatCurrencyINR, formatRelativeTime } from '../../utils/formatters';
-import { ArrowLeft, Share2, Heart, MapPin, MessageSquare, Phone, Pencil, Camera, Video, Clapperboard, ShieldCheck, Crown, AlertCircle, ImageOff, CheckCircle, User, Zap,
+import { ArrowLeft, Share2, Heart, MapPin, MessageSquare, Phone, Pencil, Camera, Video, Clapperboard, ShieldCheck, Crown, AlertCircle, ImageOff, CheckCircle, User, Zap, MoreVertical,
 } from 'lucide-react-native';
+import * as DropdownMenu from '../../components/ui/AppDropdownMenu';
 import { BoostModal } from '../../components/boost/BoostModal';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -27,7 +28,7 @@ export default function ListingDetailScreen() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isBoostModalOpen, setIsBoostModalOpen] = useState(false);
 
-  const { data: listing, isLoading, error } = useListingDetailQuery(id || '');
+  const { data: listing, isLoading, error, refetch, isRefetching } = useListingDetailQuery(id || '');
   const toggleWishlist = useToggleWishlistMutation();
   const createConversation = useCreateConversationMutation();
 
@@ -118,6 +119,14 @@ export default function ListingDetailScreen() {
           styles.scrollContent,
           { paddingBottom: 90 + Math.max(insets.bottom, 12) },
         ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            colors={[palette.brand500]}
+            tintColor={palette.brand500}
+          />
+        }
       >
         {/* Image Gallery / Hero Carousel */}
         <View style={styles.galleryContainer}>
@@ -139,7 +148,8 @@ export default function ListingDetailScreen() {
                     source={{ uri: optimizeCloudinaryUrl(imgUri || 'https://via.placeholder.com/600x400') }}
                     style={styles.galleryImage}
                     contentFit="cover"
-                    transition={150}
+                    placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                    transition={200}
                   />
                 );
               })}
@@ -151,14 +161,96 @@ export default function ListingDetailScreen() {
             </View>
           )}
 
-          {/* Floating Top Nav (Back & Share) */}
+          {/* Floating Top Nav (Back, Share & More Menu) */}
           <View style={[styles.floatingTopNav, { top: Math.max(insets.top, 10) }]}>
             <TouchableOpacity style={styles.circularIconBtn} onPress={() => router.back()}>
               <ArrowLeft size={18} color="#002f34" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.circularIconBtn} onPress={handleShare}>
-              <Share2 size={18} color="#002f34" />
-            </TouchableOpacity>
+
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <TouchableOpacity style={styles.circularIconBtn} onPress={handleShare}>
+                <Share2 size={18} color="#002f34" />
+              </TouchableOpacity>
+
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger>
+                  <TouchableOpacity style={styles.circularIconBtn} accessibilityLabel="More options">
+                    <MoreVertical size={18} color="#002f34" />
+                  </TouchableOpacity>
+                </DropdownMenu.Trigger>
+
+                <DropdownMenu.Content>
+                  {isOwner ? (
+                    <>
+                      <DropdownMenu.Item
+                        key="edit-ad"
+                        onSelect={() => router.push(`/listing/edit/${listing.id}`)}
+                      >
+                        <DropdownMenu.ItemTitle>Edit Ad</DropdownMenu.ItemTitle>
+                        <DropdownMenu.ItemIcon ios={{ name: 'pencil' }} />
+                      </DropdownMenu.Item>
+
+                      <DropdownMenu.Item
+                        key="boost-ad"
+                        onSelect={() => setIsBoostModalOpen(true)}
+                      >
+                        <DropdownMenu.ItemTitle>Boost Ad</DropdownMenu.ItemTitle>
+                        <DropdownMenu.ItemIcon ios={{ name: 'bolt' }} />
+                      </DropdownMenu.Item>
+
+                      <DropdownMenu.Item
+                        key="share-ad-owner"
+                        onSelect={handleShare}
+                      >
+                        <DropdownMenu.ItemTitle>Share Listing</DropdownMenu.ItemTitle>
+                        <DropdownMenu.ItemIcon ios={{ name: 'square.and.arrow.up' }} />
+                      </DropdownMenu.Item>
+                    </>
+                  ) : (
+                    <>
+                      <DropdownMenu.Item
+                        key="share-ad-user"
+                        onSelect={handleShare}
+                      >
+                        <DropdownMenu.ItemTitle>Share Listing</DropdownMenu.ItemTitle>
+                        <DropdownMenu.ItemIcon ios={{ name: 'square.and.arrow.up' }} />
+                      </DropdownMenu.Item>
+
+                      {listing.contactPhone && (
+                        <DropdownMenu.Item
+                          key="call-seller"
+                          onSelect={handleCall}
+                        >
+                          <DropdownMenu.ItemTitle>Call Seller</DropdownMenu.ItemTitle>
+                          <DropdownMenu.ItemIcon ios={{ name: 'phone' }} />
+                        </DropdownMenu.Item>
+                      )}
+
+                      <DropdownMenu.Item
+                        key="safety-tips"
+                        onSelect={() => {
+                          alert('Safety Advice: Always inspect the item physically before transferring funds. Avoid advance deposits.');
+                        }}
+                      >
+                        <DropdownMenu.ItemTitle>Safety Advice</DropdownMenu.ItemTitle>
+                        <DropdownMenu.ItemIcon ios={{ name: 'shield' }} />
+                      </DropdownMenu.Item>
+
+                      <DropdownMenu.Item
+                        key="report-ad"
+                        destructive
+                        onSelect={() => {
+                          alert('Listing reported. Our safety and moderation team will review it.');
+                        }}
+                      >
+                        <DropdownMenu.ItemTitle>Report this Ad</DropdownMenu.ItemTitle>
+                        <DropdownMenu.ItemIcon ios={{ name: 'exclamationmark.triangle' }} />
+                      </DropdownMenu.Item>
+                    </>
+                  )}
+                </DropdownMenu.Content>
+              </DropdownMenu.Root>
+            </View>
           </View>
 
           {/* Image Counter Badge */}
@@ -213,7 +305,12 @@ export default function ListingDetailScreen() {
 
           <View style={styles.badgeRow}>
             {listing.owner?.isVerifiedSeller && (
-              <Badge label="👑 ELITE SELLER" variant="brand" style={{ marginRight: 6 }} />
+              <Badge
+                icon={<Crown size={12} color={palette.brand700} style={{ marginRight: 4 }} />}
+                label="ELITE SELLER"
+                variant="brand"
+                style={{ marginRight: 6 }}
+              />
             )}
             <Badge label={listing.status} variant={listing.status === 'ACTIVE' ? 'success' : 'default'} />
             <TouchableOpacity style={styles.wishlistHeartBtn} onPress={handleToggleWishlist}>
@@ -260,7 +357,8 @@ export default function ListingDetailScreen() {
                     source={{ uri: optimizeCloudinaryUrl(listing.reels![0].thumbnailUrl) }}
                     style={{ width: 56, height: 56, borderRadius: radii.md }}
                     contentFit="cover"
-                    transition={150}
+                    placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                    transition={200}
                   />
                   <View style={[styles.reelPlayCircle, { position: 'absolute', width: 28, height: 28, borderRadius: 14, top: 14, left: 14 }]}>
                     <Text style={[styles.reelPlayIcon, { fontSize: 10 }]}>▶</Text>
@@ -340,7 +438,8 @@ export default function ListingDetailScreen() {
                   source={{ uri: optimizeCloudinaryUrl(listing.owner.avatarUrl) }}
                   style={StyleSheet.absoluteFill}
                   contentFit="cover"
-                  transition={150}
+                  placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                  transition={200}
                 />
               ) : listing.owner?.name ? (
                 <Text style={styles.sellerAvatarText}>
@@ -825,10 +924,6 @@ const styles = StyleSheet.create({
   ownerNoticeLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  ownerCrownIcon: {
-    fontSize: 22,
-    marginRight: spacing.sm,
   },
   ownerNoticeTitle: {
     color: palette.pureWhite,

@@ -139,6 +139,11 @@ export const reelsService = {
     return { data: res.data, meta: res.meta };
   },
 
+  getSavedReels: async (page = 1, limit = 20): Promise<{ data: Reel[]; meta: ReelsApiResponse['meta'] }> => {
+    const res = await apiClient.get<ReelsApiResponse>(`/reels/saved?page=${page}&limit=${limit}`);
+    return { data: res.data, meta: res.meta };
+  },
+
   getReelById: async (reelId: string): Promise<Reel> => {
     const res = await apiClient.get<{ success: boolean; data: Reel }>(`/reels/${reelId}`);
     return res.data;

@@ -1,19 +1,21 @@
-import React from 'react';
+import React, { useRef, useCallback } from 'react';
 import {
-  TouchableOpacity,
+  Pressable,
+  PressableProps,
+  GestureResponderEvent,
   Text,
   ActivityIndicator,
   StyleSheet,
   ViewStyle,
   TextStyle,
-  TouchableOpacityProps,
+  StyleProp,
 } from 'react-native';
 import { palette, radii, spacing } from '../../constants/tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-export interface AppButtonProps extends TouchableOpacityProps {
+export interface AppButtonProps extends Omit<PressableProps, 'style'> {
   title: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -21,8 +23,9 @@ export interface AppButtonProps extends TouchableOpacityProps {
   disabled?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  debounceMs?: number;
 }
 
 export const AppButton: React.FC<AppButtonProps> = ({
@@ -35,9 +38,25 @@ export const AppButton: React.FC<AppButtonProps> = ({
   rightIcon,
   style,
   textStyle,
+  debounceMs = 500,
+  onPress,
   ...props
 }) => {
   const isInteractive = !disabled && !isLoading;
+  const lastPressRef = useRef<number>(0);
+
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => {
+      if (!isInteractive) return;
+      const now = Date.now();
+      if (debounceMs > 0 && now - lastPressRef.current < debounceMs) {
+        return;
+      }
+      lastPressRef.current = now;
+      onPress?.(event);
+    },
+    [isInteractive, debounceMs, onPress]
+  );
 
   const getContainerStyle = (): ViewStyle => {
     switch (variant) {
@@ -101,17 +120,25 @@ export const AppButton: React.FC<AppButtonProps> = ({
   const sizeStyles = getSizeStyle();
 
   return (
-    <TouchableOpacity
+    <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !isInteractive, busy: isLoading }}
-      activeOpacity={0.75}
       disabled={!isInteractive}
-      style={[
+      android_ripple={{
+        color:
+          variant === 'outline' || variant === 'ghost'
+            ? 'rgba(0, 0, 0, 0.08)'
+            : 'rgba(255, 255, 255, 0.2)',
+        borderless: false,
+      }}
+      style={({ pressed }) => [
         styles.base,
         sizeStyles.container,
         getContainerStyle(),
+        pressed && isInteractive && styles.pressed,
         style,
       ]}
+      onPress={handlePress}
       {...props}
     >
       {isLoading ? (
@@ -128,7 +155,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
           {rightIcon}
         </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
@@ -139,6 +166,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+    overflow: 'hidden',
+  },
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
   text: {
     textAlign: 'center',

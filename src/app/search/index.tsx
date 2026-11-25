@@ -1,24 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
+  RefreshControl,
+  Animated,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  Platform,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinary';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
-import { AppHeader } from '../../components/ui/AppHeader';
-import { AppInput } from '../../components/ui/AppInput';
-import { palette, radii, spacing, typography } from '../../constants/tokens';
+import { palette, radii, spacing, typography, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useCategoriesQuery } from '../../hooks/useCategories';
 import { useListingsQuery } from '../../hooks/useListings';
 import { Listing } from '../../services/listings.service';
 import { formatCurrencyINR, formatRelativeTime } from '../../utils/formatters';
+import { ArrowLeft, Camera, MapPin, Search, X } from 'lucide-react-native';
 
 const POPULAR_SEARCHES = ['Honda City', 'iPhone', 'Royal Enfield', 'Apartment', 'Laptop', 'Sofa'];
 
@@ -38,12 +43,56 @@ export default function SearchScreen() {
   }, [query]);
 
   const { data: categories } = useCategoriesQuery('flat');
-  const { data: listingsData, isLoading } = useListingsQuery({
+  const { data: listingsData, isLoading, refetch, isRefetching } = useListingsQuery({
     search: debouncedQuery || undefined,
     categoryId: selectedCategory || undefined,
   });
 
   const listings = listingsData?.data || [];
+
+  const lastOffsetY = useRef(0);
+  const isHeaderVisible = useRef(true);
+  const headerAnim = useRef(new Animated.Value(1)).current;
+  const [headerHeight, setHeaderHeight] = useState(58);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const currentOffsetY = event.nativeEvent.contentOffset.y;
+    const diff = currentOffsetY - lastOffsetY.current;
+
+    // At top boundary, always show header
+    if (currentOffsetY <= 10) {
+      if (!isHeaderVisible.current) {
+        isHeaderVisible.current = true;
+        Animated.timing(headerAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: false,
+        }).start();
+      }
+    } else if (diff > 12) {
+      // Scrolling down -> vanish header
+      if (isHeaderVisible.current) {
+        isHeaderVisible.current = false;
+        Animated.timing(headerAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: false,
+        }).start();
+      }
+    } else if (diff < -12) {
+      // Scrolling up -> appear header
+      if (!isHeaderVisible.current) {
+        isHeaderVisible.current = true;
+        Animated.timing(headerAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: false,
+        }).start();
+      }
+    }
+
+    lastOffsetY.current = currentOffsetY;
+  };
 
   const renderListingCard = ({ item }: { item: Listing }) => {
     const primaryMedia = item.media?.[0];
@@ -61,11 +110,12 @@ export default function SearchScreen() {
               source={{ uri: optimizeCloudinaryUrl(imageUrl) }}
               style={styles.cardImage}
               contentFit="cover"
-              transition={150}
+              placeholder={{ blurhash: imagePlaceholderBlurhash }}
+              transition={200}
             />
           ) : (
             <View style={styles.noImage}>
-              <Text>📷</Text>
+              <Camera size={24} color={palette.slate400} />
             </View>
           )}
         </View>
@@ -76,9 +126,12 @@ export default function SearchScreen() {
             {item.title}
           </Text>
           <View style={styles.cardMetaRow}>
-            <Text style={styles.cardLocation} numberOfLines={1}>
-              📍 {[item.locationCity, item.locationState].filter(Boolean).join(', ') || 'India'}
-            </Text>
+            <View style={styles.cardLocationWrapper}>
+              <MapPin size={10} color={palette.slate400} style={{ marginRight: 2 }} />
+              <Text style={styles.cardLocation} numberOfLines={1}>
+                {[item.locationCity, item.locationState].filter(Boolean).join(', ') || 'India'}
+              </Text>
+            </View>
             <Text style={styles.cardDate}>{formatRelativeTime(item.createdAt)}</Text>
           </View>
         </View>
@@ -86,35 +139,24 @@ export default function SearchScreen() {
     );
   };
 
-  return (
-    <ScreenContainer scrollable={false}>
-      <AppHeader title="Search Marketplace" onBack={() => router.back()} />
-
-      <View style={styles.searchBarWrapper}>
-        <AppInput
-          placeholder={t('common.searchPlaceholder', 'Search cars, mobiles, jobs, electronics...')}
-          value={query}
-          onChangeText={setQuery}
-          autoFocus
-          clearButtonMode="while-editing"
-          leftAccessory={<Text style={styles.searchIcon}>🔍</Text>}
-        />
-      </View>
-
+  const renderListHeader = () => (
+    <View style={styles.recommendationsContainer}>
       {/* Categories Filter Strip */}
-      {/* {categories && categories.length > 0 && (
+      {categories && categories.length > 0 && (
         <View style={styles.categoriesRow}>
           <FlatList
             horizontal
             showsHorizontalScrollIndicator={false}
             data={categories}
             keyExtractor={(cat) => cat.id}
+            contentContainerStyle={styles.categoriesListContent}
             renderItem={({ item }) => {
               const isSelected = selectedCategory === item.id;
               return (
                 <TouchableOpacity
                   style={[styles.categoryPill, isSelected && styles.categoryPillSelected]}
                   onPress={() => setSelectedCategory(isSelected ? null : item.id)}
+                  activeOpacity={0.7}
                 >
                   <Text style={[styles.categoryPillText, isSelected && styles.categoryPillTextSelected]}>
                     {item.name}
@@ -124,7 +166,7 @@ export default function SearchScreen() {
             }}
           />
         </View>
-      )} */}
+      )}
 
       {/* Popular Suggestions if query is empty */}
       {!query && !selectedCategory && (
@@ -136,6 +178,7 @@ export default function SearchScreen() {
                 key={item}
                 style={styles.popularTag}
                 onPress={() => setQuery(item)}
+                activeOpacity={0.7}
               >
                 <Text style={styles.popularTagText}>{item}</Text>
               </TouchableOpacity>
@@ -144,47 +187,186 @@ export default function SearchScreen() {
         </View>
       )}
 
-      {/* Search Results */}
-      {isLoading ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#002f34" />
-          <Text style={styles.loadingText}>Searching listings...</Text>
+      {/* Section Subtitle */}
+      <View style={styles.sectionHeaderRow}>
+        <Text style={styles.sectionHeaderTitle}>
+          {query
+            ? `Results for "${query}"`
+            : selectedCategory
+            ? 'Filtered Listings'
+            : 'Recommended for You'}
+        </Text>
+        {selectedCategory && (
+          <TouchableOpacity
+            onPress={() => setSelectedCategory(null)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text style={styles.clearFilterText}>Clear Filter</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+
+  return (
+    <ScreenContainer scrollable={false}>
+      {/* Animated Unified Search Header */}
+      <Animated.View
+        style={[
+          styles.headerAnimatedWrapper,
+          {
+            height: headerAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, headerHeight],
+            }),
+            opacity: headerAnim,
+            transform: [
+              {
+                translateY: headerAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-headerHeight, 0],
+                }),
+              },
+            ],
+          },
+        ]}
+      >
+        <View
+          style={styles.unifiedHeader}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            if (h > 0 && Math.abs(h - headerHeight) > 1) {
+              setHeaderHeight(h);
+            }
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          >
+            <ArrowLeft size={22} color={palette.slate800} />
+          </TouchableOpacity>
+
+          <View style={styles.searchInputContainer}>
+            <Search size={16} color={palette.slate400} style={styles.searchIcon} />
+            <TextInput
+              placeholder={t('common.searchPlaceholder', 'Search cars, mobiles, jobs, electronics...')}
+              placeholderTextColor={palette.slate400}
+              value={query}
+              onChangeText={setQuery}
+              autoFocus
+              style={styles.searchInput}
+              returnKeyType="search"
+            />
+            {query.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setQuery('')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={styles.clearBtn}
+              >
+                <X size={16} color={palette.slate500} />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-      ) : (query || selectedCategory) && listings.length === 0 ? (
-        <View style={styles.centered}>
-          <Text style={styles.emptyIcon}>🔍</Text>
-          <Text style={styles.emptyTitle}>No matching listings found</Text>
-          <Text style={styles.emptySubtitle}>Try searching with different keywords or clear filters.</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={listings}
-          keyExtractor={(item) => item.id}
-          numColumns={2}
-          columnWrapperStyle={styles.gridRow}
-          renderItem={renderListingCard}
-          contentContainerStyle={styles.gridContent}
-          showsVerticalScrollIndicator={false}
-          initialNumToRender={5}
-          maxToRenderPerBatch={6}
-          windowSize={5}
-          removeClippedSubviews={true}
-        />
-      )}
+      </Animated.View>
+
+      {/* Search Results & Recommendations */}
+      <FlatList
+        data={listings}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.gridRow}
+        renderItem={renderListingCard}
+        ListHeaderComponent={renderListHeader}
+        ListEmptyComponent={
+          isLoading ? null : (
+            <View style={styles.centered}>
+              <Search size={44} color={palette.slate300} style={styles.emptyIcon} />
+              <Text style={styles.emptyTitle}>No matching listings found</Text>
+              <Text style={styles.emptySubtitle}>Try searching with different keywords or clear filters.</Text>
+            </View>
+          )
+        }
+        ListFooterComponent={
+          isLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color="#002f34" />
+              <Text style={styles.loadingText}>Searching listings...</Text>
+            </View>
+          ) : null
+        }
+        contentContainerStyle={styles.gridContent}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
+        removeClippedSubviews={true}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            colors={[palette.brand500]}
+            tintColor={palette.brand500}
+          />
+        }
+      />
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  searchBarWrapper: {
-    paddingTop: spacing.sm,
+  headerAnimatedWrapper: {
+    overflow: 'hidden',
+  },
+  unifiedHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.xs,
+    gap: spacing.sm,
+  },
+  backButton: {
+    padding: spacing.xs,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  searchInputContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: palette.pureWhite,
+    borderWidth: 1.5,
+    borderColor: palette.slate200,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.sm,
+    minHeight: 44,
   },
   searchIcon: {
-    fontSize: 16,
+    marginRight: spacing.xs,
+  },
+  searchInput: {
+    flex: 1,
+    ...typography.bodyMedium,
+    color: palette.slate900,
+    paddingVertical: Platform.OS === 'ios' ? spacing.sm : 6,
+  },
+  clearBtn: {
+    padding: 4,
+  },
+  recommendationsContainer: {
+    paddingBottom: spacing.xs,
   },
   categoriesRow: {
     paddingVertical: spacing.xs,
     marginBottom: spacing.xs,
+  },
+  categoriesListContent: {
+    gap: spacing.xs,
   },
   categoryPill: {
     paddingHorizontal: spacing.md,
@@ -208,21 +390,22 @@ const styles = StyleSheet.create({
     color: palette.pureWhite,
   },
   popularSection: {
-    marginVertical: spacing.md,
+    marginVertical: spacing.sm,
   },
   popularTitle: {
     ...typography.headline,
+    fontSize: 14,
     color: palette.slate800,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   popularTags: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   popularTag: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingVertical: 6,
     backgroundColor: palette.pureWhite,
     borderRadius: 20,
     borderWidth: 1,
@@ -231,6 +414,23 @@ const styles = StyleSheet.create({
   popularTagText: {
     ...typography.caption,
     color: palette.slate700,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  sectionHeaderTitle: {
+    ...typography.headline,
+    fontSize: 14,
+    color: palette.slate800,
+  },
+  clearFilterText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: palette.brand600,
   },
   gridContent: {
     paddingBottom: spacing.xl,
@@ -281,10 +481,17 @@ const styles = StyleSheet.create({
   cardMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: spacing.xs,
     borderTopWidth: 0.5,
     borderTopColor: palette.slate100,
     paddingTop: 4,
+  },
+  cardLocationWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 4,
   },
   cardLocation: {
     fontSize: 10,
@@ -295,19 +502,25 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: palette.slate400,
   },
+  loadingContainer: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  loadingText: {
+    fontSize: 13,
+    color: palette.slate500,
+  },
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  loadingText: {
-    marginTop: spacing.sm,
-    fontSize: 13,
-    color: palette.slate500,
+    paddingVertical: spacing['3xl'],
+    paddingHorizontal: spacing.xl,
   },
   emptyIcon: {
-    fontSize: 48,
     marginBottom: spacing.sm,
   },
   emptyTitle: {

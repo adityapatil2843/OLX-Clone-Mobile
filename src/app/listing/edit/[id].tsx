@@ -5,10 +5,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { ScreenContainer } from '../../../components/ui/ScreenContainer';
@@ -16,10 +16,12 @@ import { AppHeader } from '../../../components/ui/AppHeader';
 import { AppInput } from '../../../components/ui/AppInput';
 import { AppButton } from '../../../components/ui/AppButton';
 import { Badge } from '../../../components/ui/Badge';
-import { palette, radii, spacing, typography } from '../../../constants/tokens';
+import { palette, radii, spacing, typography, imagePlaceholderBlurhash } from '../../../constants/tokens';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { useListingDetailQuery, LISTING_QUERY_KEYS } from '../../../hooks/useListings';
 import { useCategoriesQuery } from '../../../hooks/useCategories';
+import { Lock, Video, Camera, Clapperboard, RefreshCw, FileText, TriangleAlert, Ban, Crown, Trash2, X } from 'lucide-react-native';
+
 import { listingsService } from '../../../services/listings.service';
 import { mediaService } from '../../../services/media.service';
 import { reelsService } from '../../../services/reels.service';
@@ -80,7 +82,7 @@ export default function EditListingScreen() {
       <ScreenContainer scrollable={false}>
         <AppHeader title="Edit Product" onBack={() => router.back()} />
         <View style={styles.centered}>
-          <Text style={styles.alertIcon}>🔒</Text>
+          <Lock size={44} color="#002f34" style={styles.alertIcon} />
           <Text style={styles.alertTitle}>Sign in required</Text>
           <Text style={styles.alertSubtitle}>Please sign in to edit your product listing.</Text>
           <AppButton
@@ -112,7 +114,7 @@ export default function EditListingScreen() {
       <ScreenContainer scrollable={false}>
         <AppHeader title="Edit Product" onBack={() => router.back()} />
         <View style={styles.centered}>
-          <Text style={styles.alertIcon}>⚠️</Text>
+          <TriangleAlert size={44} color="#002f34" style={styles.alertIcon} />
           <Text style={styles.alertTitle}>Product Not Found</Text>
           <Text style={styles.alertSubtitle}>This product does not exist or has been removed.</Text>
           <AppButton
@@ -134,7 +136,7 @@ export default function EditListingScreen() {
       <ScreenContainer scrollable={false}>
         <AppHeader title="Edit Product" onBack={() => router.back()} />
         <View style={styles.centered}>
-          <Text style={styles.alertIcon}>🚫</Text>
+          <Ban size={44} color="#002f34" style={styles.alertIcon} />
           <Text style={styles.alertTitle}>Access Denied</Text>
           <Text style={styles.alertSubtitle}>
             Only the owner who created this product listing is permitted to edit it or add reels.
@@ -289,7 +291,7 @@ export default function EditListingScreen() {
       queryClient.invalidateQueries({ queryKey: ['reels'] });
 
       setStatusMessage('Done!');
-      Alert.alert('Success! 🎉', 'Your product has been updated successfully.', [
+      Alert.alert('Success!', 'Your product has been updated successfully.', [
         {
           text: 'View Product',
           onPress: () => router.replace(`/listing/${listing.id}`),
@@ -311,7 +313,7 @@ export default function EditListingScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Owner Verified Notice */}
         <View style={styles.ownerNoticeCard}>
-          <Text style={styles.ownerNoticeIcon}>👑</Text>
+          <Crown size={24} color="#eab308" style={styles.ownerNoticeIcon} />
           <View style={styles.ownerNoticeContent}>
             <Text style={styles.ownerNoticeTitle}>Owner Editing Mode</Text>
             <Text style={styles.ownerNoticeSubtitle}>
@@ -330,7 +332,10 @@ export default function EditListingScreen() {
         <View style={styles.sectionBlock}>
           <View style={styles.sectionBlockHeader}>
             <View style={styles.titleWithBadge}>
-              <Text style={styles.sectionBlockTitle}>📸 Product Photos</Text>
+              <View style={styles.titleIconRow}>
+                <Camera size={18} color="#002f34" style={{ marginRight: 6 }} />
+                <Text style={styles.sectionBlockTitle}>Product Photos</Text>
+              </View>
               <Badge
                 label={`${existingMedia.length + newPhotoUris.length}/12 Photos`}
                 variant="brand"
@@ -346,10 +351,12 @@ export default function EditListingScreen() {
             {/* Existing Photos */}
             {existingMedia.map((m, index) => (
               <View key={m.id || index} style={styles.photoItemCard}>
-                <Image
+                <ExpoImage
                   source={{ uri: m.url || m.thumbnailKey }}
                   style={styles.photoThumb}
-                  resizeMode="cover"
+                  contentFit="cover"
+                  placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                  transition={200}
                 />
                 <View style={styles.existingTag}>
                   <Text style={styles.existingTagText}>LIVE</Text>
@@ -363,7 +370,7 @@ export default function EditListingScreen() {
                   {deletingMediaId === m.id ? (
                     <ActivityIndicator size="small" color="#fff" />
                   ) : (
-                    <Text style={styles.deletePhotoBtnText}>🗑️</Text>
+                    <Trash2 size={13} color="#ffffff" />
                   )}
                 </TouchableOpacity>
               </View>
@@ -372,7 +379,13 @@ export default function EditListingScreen() {
             {/* Newly Picked Photos */}
             {newPhotoUris.map((uri, index) => (
               <View key={uri + index} style={[styles.photoItemCard, styles.newPhotoBorder]}>
-                <Image source={{ uri }} style={styles.photoThumb} resizeMode="cover" />
+                <ExpoImage
+                  source={{ uri }}
+                  style={styles.photoThumb}
+                  contentFit="cover"
+                  placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                  transition={200}
+                />
                 <View style={styles.newTag}>
                   <Text style={styles.newTagText}>NEW</Text>
                 </View>
@@ -381,7 +394,7 @@ export default function EditListingScreen() {
                   onPress={() => handleRemoveNewPhoto(index)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.removeNewPhotoBtnText}>✕</Text>
+                  <X size={14} color="#ffffff" />
                 </TouchableOpacity>
               </View>
             ))}
@@ -404,7 +417,10 @@ export default function EditListingScreen() {
         <View style={styles.sectionBlock}>
           <View style={styles.sectionBlockHeader}>
             <View style={styles.titleWithBadge}>
-              <Text style={styles.sectionBlockTitle}>📹 Video Reel Showcase</Text>
+              <View style={styles.titleIconRow}>
+                <Video size={18} color="#002f34" style={{ marginRight: 6 }} />
+                <Text style={styles.sectionBlockTitle}>Video Reel Showcase</Text>
+              </View>
               <Badge
                 label={hasExistingReel ? 'REEL ATTACHED' : 'BOOST VIEWS'}
                 variant={hasExistingReel ? 'success' : 'brand'}
@@ -419,7 +435,7 @@ export default function EditListingScreen() {
           {newReelUri ? (
             <View style={styles.newReelPreviewCard}>
               <View style={styles.newReelInfo}>
-                <Text style={styles.newReelEmoji}>🎬</Text>
+                <Clapperboard size={26} color="#002f34" style={styles.newReelEmoji} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.newReelName} numberOfLines={1}>
                     {newReelFileName || 'Selected Video Reel'}
@@ -433,7 +449,7 @@ export default function EditListingScreen() {
                   onPress={handleRemoveNewReel}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.removeReelBtnText}>✕</Text>
+                  <X size={14} color="#ffffff" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -441,7 +457,7 @@ export default function EditListingScreen() {
             /* Existing reel attached */
             <View style={styles.existingReelCard}>
               <View style={styles.existingReelContent}>
-                <Text style={styles.existingReelIcon}>🎥</Text>
+                <Video size={26} color="#002f34" style={styles.existingReelIcon} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.existingReelTitle}>Current Video Reel is Live</Text>
                   <Text style={styles.existingReelSubtitle}>
@@ -454,7 +470,10 @@ export default function EditListingScreen() {
                 onPress={handlePickReelVideo}
                 activeOpacity={0.8}
               >
-                <Text style={styles.replaceReelBtnText}>🔄 Replace Video Reel (MP4, MOV, etc.)</Text>
+                <View style={styles.replaceReelContent}>
+                  <RefreshCw size={14} color={palette.pureWhite} style={{ marginRight: 6 }} />
+                  <Text style={styles.replaceReelBtnText}>Replace Video Reel (MP4, MOV, etc.)</Text>
+                </View>
               </TouchableOpacity>
             </View>
           ) : (
@@ -464,7 +483,7 @@ export default function EditListingScreen() {
               onPress={handlePickReelVideo}
               activeOpacity={0.8}
             >
-              <Text style={styles.addReelLaterIcon}>📹</Text>
+              <Video size={30} color="#002f34" style={styles.addReelLaterIcon} />
               <Text style={styles.addReelLaterTitle}>+ Add a Video Reel Now</Text>
               <Text style={styles.addReelLaterSubtitle}>
                 Supports MP4, MOV, WebM and other formats. Show off your item in action!
@@ -475,7 +494,10 @@ export default function EditListingScreen() {
 
         {/* ── Section 3: Product Details ── */}
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionBlockTitle}>📝 Product Details</Text>
+          <View style={[styles.titleIconRow, { marginBottom: spacing.sm }]}>
+            <FileText size={18} color="#002f34" style={{ marginRight: 6 }} />
+            <Text style={styles.sectionBlockTitle}>Product Details</Text>
+          </View>
 
           <AppInput
             label="Product Title *"
@@ -575,7 +597,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   alertIcon: {
-    fontSize: 48,
     marginBottom: spacing.md,
   },
   alertTitle: {
@@ -604,7 +625,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   ownerNoticeIcon: {
-    fontSize: 26,
     marginRight: spacing.md,
   },
   ownerNoticeContent: {
@@ -660,6 +680,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: palette.slate500,
     lineHeight: 18,
+  },
+  titleIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  replaceReelContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   photosScrollList: {
     flexDirection: 'row',
@@ -777,7 +806,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addReelLaterIcon: {
-    fontSize: 32,
     marginBottom: spacing.xs,
   },
   addReelLaterTitle: {
@@ -805,7 +833,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   existingReelIcon: {
-    fontSize: 28,
     marginRight: spacing.sm,
   },
   existingReelTitle: {
@@ -841,7 +868,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   newReelEmoji: {
-    fontSize: 28,
     marginRight: spacing.sm,
   },
   newReelName: {

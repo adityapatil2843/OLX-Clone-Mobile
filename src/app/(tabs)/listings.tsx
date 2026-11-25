@@ -1,19 +1,19 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinary';
 import { Badge } from '../../components/ui/Badge';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
-import { palette, radii, spacing, typography } from '../../constants/tokens';
+import { palette, radii, spacing, typography, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useCategoriesQuery } from '../../hooks/useCategories';
 import { useListingsQuery } from '../../hooks/useListings';
 import { useToggleWishlistMutation } from '../../hooks/useWishlist';
 import { Listing } from '../../services/listings.service';
 import { useAppStore } from '../../stores/useAppStore';
 import { formatCurrencyINR, formatRelativeTime } from '../../utils/formatters';
-import { Tag, Camera, Heart, MapPin, ChevronDown, Bell, Search, Mic, PackageSearch, Plus,} from 'lucide-react-native';
+import { Tag, Camera, Heart, MapPin, ChevronDown, Bell, Search, PackageSearch, Plus, ArrowUpDown, Check } from 'lucide-react-native';
 
 export default function ListingsScreen() {
   const router = useRouter();
@@ -35,6 +35,19 @@ export default function ListingsScreen() {
   const toggleWishlist = useToggleWishlistMutation();
 
   const listings = listingsData?.data || [];
+  const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
+  const [isSortModalVisible, setIsSortModalVisible] = useState(false);
+
+  const sortedListings = useMemo(() => {
+    const list = [...listings];
+    if (sortBy === 'price_asc') {
+      return list.sort((a, b) => (a.price || 0) - (b.price || 0));
+    }
+    if (sortBy === 'price_desc') {
+      return list.sort((a, b) => (b.price || 0) - (a.price || 0));
+    }
+    return list;
+  }, [listings, sortBy]);
 
   const handleToggleWishlist = (listing: Listing) => {
     toggleWishlist.mutate({
@@ -82,7 +95,8 @@ export default function ListingsScreen() {
               source={{ uri: optimizeCloudinaryUrl(imageUrl) }}
               style={styles.listingImage}
               contentFit="cover"
-              transition={150}
+              placeholder={{ blurhash: imagePlaceholderBlurhash }}
+              transition={200}
             />
           ) : (
             <View style={styles.noImagePlaceholder}>
@@ -171,7 +185,6 @@ export default function ListingsScreen() {
         <Text style={styles.searchPlaceholder}>
           {t('common.searchPlaceholder', 'Find Cars, Mobile Phones and more...')}
         </Text>
-        <Mic size={16} color={palette.slate500} style={{ marginLeft: spacing.xs }} />
       </TouchableOpacity>
 
       {/* Categories Horizontal Carousel */}
@@ -195,11 +208,25 @@ export default function ListingsScreen() {
         <Text style={styles.sectionTitle}>
           {selectedCategory ? 'Filtered Listings' : 'Fresh Recommendations'}
         </Text>
-        {selectedCategory && (
-          <TouchableOpacity onPress={() => setSelectedCategory(null)}>
-            <Text style={styles.clearFilterText}>Clear filter</Text>
+
+        <View style={styles.headerRightActions}>
+          {selectedCategory && (
+            <TouchableOpacity onPress={() => setSelectedCategory(null)} style={{ marginRight: 6 }}>
+              <Text style={styles.clearFilterText}>Clear</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={styles.sortTriggerBtn}
+            activeOpacity={0.7}
+            onPress={() => setIsSortModalVisible(true)}
+          >
+            <ArrowUpDown size={12} color="#002f34" style={{ marginRight: 4 }} />
+            <Text style={styles.sortTriggerText}>
+              {sortBy === 'newest' ? 'Sort' : sortBy === 'price_asc' ? '₹ Low-High' : '₹ High-Low'}
+            </Text>
           </TouchableOpacity>
-        )}
+        </View>
       </View>
 
       {isListingsLoading ? (
@@ -224,7 +251,7 @@ export default function ListingsScreen() {
         </View>
       ) : (
         <FlatList
-          data={listings}
+          data={sortedListings}
           keyExtractor={(item) => item.id}
           numColumns={2}
           columnWrapperStyle={styles.gridRow}
@@ -244,6 +271,66 @@ export default function ListingsScreen() {
           }
         />
       )}
+
+      <Modal
+        visible={isSortModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsSortModalVisible(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setIsSortModalVisible(false)}
+        >
+          <Pressable style={styles.sortMenuContainer} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.sortMenuHeader}>
+              <Text style={styles.sortMenuTitle}>Sort Listings By</Text>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.sortMenuItem, sortBy === 'newest' && styles.sortMenuItemActive]}
+              activeOpacity={0.7}
+              onPress={() => {
+                setSortBy('newest');
+                setIsSortModalVisible(false);
+              }}
+            >
+              <Text style={[styles.sortMenuText, sortBy === 'newest' && styles.sortMenuTextActive]}>
+                Recently Added
+              </Text>
+              {sortBy === 'newest' && <Check size={18} color="#002f34" strokeWidth={2.5} />}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.sortMenuItem, sortBy === 'price_asc' && styles.sortMenuItemActive]}
+              activeOpacity={0.7}
+              onPress={() => {
+                setSortBy('price_asc');
+                setIsSortModalVisible(false);
+              }}
+            >
+              <Text style={[styles.sortMenuText, sortBy === 'price_asc' && styles.sortMenuTextActive]}>
+                Price: Low to High
+              </Text>
+              {sortBy === 'price_asc' && <Check size={18} color="#002f34" strokeWidth={2.5} />}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.sortMenuItem, sortBy === 'price_desc' && styles.sortMenuItemActive]}
+              activeOpacity={0.7}
+              onPress={() => {
+                setSortBy('price_desc');
+                setIsSortModalVisible(false);
+              }}
+            >
+              <Text style={[styles.sortMenuText, sortBy === 'price_desc' && styles.sortMenuTextActive]}>
+                Price: High to Low
+              </Text>
+              {sortBy === 'price_desc' && <Check size={18} color="#002f34" strokeWidth={2.5} />}
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -308,7 +395,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.slate200,
   },
-  headerIconEmoji: {
+  headerIcon: {
     fontSize: 16,
   },
   searchBar: {
@@ -332,10 +419,6 @@ const styles = StyleSheet.create({
     color: palette.slate400,
     flex: 1,
   },
-  micIcon: {
-    fontSize: 15,
-    marginLeft: spacing.xs,
-  },
   categoriesSection: {
     marginBottom: spacing.sm,
   },
@@ -358,7 +441,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#002f34',
     borderColor: '#002f34',
   },
-  categoryChipEmoji: {
+  categoryChipIcon: {
     fontSize: 14,
     marginRight: 6,
   },
@@ -386,6 +469,25 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: palette.brand500,
     fontWeight: '600',
+  },
+  headerRightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  sortTriggerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: palette.slate300,
+    backgroundColor: palette.pureWhite,
+  },
+  sortTriggerText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: '#002f34',
   },
   gridContainer: {
     paddingBottom: spacing.xl,
@@ -536,5 +638,49 @@ const styles = StyleSheet.create({
     color: palette.pureWhite,
     fontWeight: '700',
     fontSize: 14,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'flex-end',
+  },
+  sortMenuContainer: {
+    backgroundColor: palette.pureWhite,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xs,
+  },
+  sortMenuHeader: {
+    paddingBottom: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.slate100,
+    marginBottom: spacing.xs,
+  },
+  sortMenuTitle: {
+    ...typography.headline,
+    color: palette.slate900,
+    fontWeight: '700',
+  },
+  sortMenuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.md,
+  },
+  sortMenuItemActive: {
+    backgroundColor: palette.slate50,
+  },
+  sortMenuText: {
+    ...typography.bodyMedium,
+    color: palette.slate700,
+  },
+  sortMenuTextActive: {
+    color: '#002f34',
+    fontWeight: '700',
   },
 });

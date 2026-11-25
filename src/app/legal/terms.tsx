@@ -1,15 +1,43 @@
 import React from 'react';
 import { PolicyScreen } from '../../components/ui/PolicyScreen';
+import { LEGAL_URLS } from '../../constants/urls';
 
 export default function TermsScreen() {
-  return <PolicyScreen title="Terms & Conditions" intro="By using Bazarr 360, you agree to use the service responsibly and follow these marketplace rules." sections={[
-    { title: 'Marketplace service', body: 'Bazarr 360 provides tools for users to discover listings, publish content, communicate, and connect. Bazarr 360 does not own, inspect, or guarantee items listed by users and is not a party to private transactions.' },
-    { title: 'Accounts', body: 'Provide accurate information, keep your account secure, and do not share access credentials or impersonate another person.' },
-    { title: 'Listings and media', body: 'You must have the right to list an item and upload its media. Listings must be accurate, current, and placed in the correct category. Do not upload stolen, illegal, counterfeit, or misleading content.' },
-    { title: 'Transactions and communication', body: 'Buyers and sellers are responsible for checking items, agreeing on terms, and complying with applicable law. Use chat respectfully and do not send spam, threats, or requests for sensitive credentials.' },
-    { title: 'Reports and enforcement', body: 'We may remove content, restrict features, suspend accounts, or cooperate with lawful requests when users violate these terms or create safety risks.' },
-    { title: 'Disclaimer', body: 'The service is provided on an availability basis. We do not guarantee the quality, legality, ownership, or accuracy of user-generated listings.' },
-    { title: 'Changes', body: 'We may update these terms as the product changes. Continued use after an update means you accept the revised terms.' },
-    { title: 'Contact', body: 'Questions about these terms can be raised through the Help & Support screen.' },
-  ]} />;
+  return (
+    <PolicyScreen
+      title="Terms & Conditions"
+      intro="By using Bazarr360, you agree to follow these marketplace community rules and terms of service."
+      webUrl={LEGAL_URLS.TERMS_AND_CONDITIONS}
+      sections={[
+        {
+          title: 'Marketplace Nature',
+          body: 'Bazarr360 is a video-first classifieds platform connecting independent buyers and sellers. Bazarr360 does not hold inventory, broker transactions, or act as an escrow agent.',
+        },
+        {
+          title: 'Eligibility & Minimum Age',
+          body: 'You must be at least 13 years of age to register and use Bazarr360.',
+        },
+        {
+          title: 'User Accounts & Content Ownership',
+          body: 'Users are responsible for keeping credentials secure and providing accurate information. You retain ownership of uploaded photos and reels, granting Bazarr360 a limited license to display them for marketplace operations.',
+        },
+        {
+          title: 'Prohibited Items & Activities',
+          body: 'Stolen goods, counterfeit products, illegal weapons, fraud, spam, automated scraping, harassment, and deceptive listings are strictly prohibited and result in immediate account termination.',
+        },
+        {
+          title: 'Buyer Safety & In-Person Inspection',
+          body: 'Buyers and sellers must inspect items in person in safe public places. Never send advance payments or scan QR codes / enter UPI PINs to receive money.',
+        },
+        {
+          title: 'Wallet & Coins',
+          body: 'Platform coins are system/promotional allocations for testing boosts. They have zero cash value and cannot be redeemed for real money.',
+        },
+        {
+          title: 'Governing Law',
+          body: 'These terms are governed by the laws of India, with jurisdiction in Pune, Maharashtra.',
+        },
+      ]}
+    />
+  );
 }

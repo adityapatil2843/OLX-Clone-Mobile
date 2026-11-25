@@ -17,6 +17,7 @@ import { useAuthStore } from '../../stores/useAuthStore';
 import { useConversationsQuery } from '../../hooks/useChat';
 import { Conversation } from '../../services/chat.service';
 import { formatRelativeTime } from '../../utils/formatters';
+import { Mail, User, Tag } from 'lucide-react-native';
 
 export default function ChatsScreen() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function ChatsScreen() {
           description="Connect with sellers and buyers directly once you log in to your account."
           actionTitle="Sign In"
           onActionPress={() => router.push('/(auth)/login')}
-          icon={<Text style={styles.emptyIcon}>✉</Text>}
+          icon={<Mail size={44} color={palette.slate300} />}
         />
       </ScreenContainer>
     );
@@ -73,7 +74,11 @@ export default function ChatsScreen() {
         activeOpacity={0.7}
       >
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{otherName[0]?.toUpperCase() || '👤'}</Text>
+          {otherName[0]?.toUpperCase() ? (
+            <Text style={styles.avatarText}>{otherName[0].toUpperCase()}</Text>
+          ) : (
+            <User size={20} color={palette.brand600} />
+          )}
         </View>
 
         <View style={styles.convContent}>
@@ -88,8 +93,9 @@ export default function ChatsScreen() {
 
           {item.listing && (
             <View style={styles.listingTag}>
+              <Tag size={10} color={palette.slate600} style={{ marginRight: 3 }} />
               <Text style={styles.listingTagText} numberOfLines={1}>
-                🏷️ {item.listing.title}
+                {item.listing.title}
               </Text>
             </View>
           )}
@@ -165,7 +171,7 @@ export default function ChatsScreen() {
           )}
           actionTitle={t('chats.startExploring', 'Explore Marketplace')}
           onActionPress={() => router.push('/(tabs)')}
-          icon={<Text style={styles.emptyIcon}>✉</Text>}
+          icon={<Mail size={44} color={palette.slate300} />}
         />
       ) : (
         <FlatList
@@ -295,6 +301,8 @@ const styles = StyleSheet.create({
     color: palette.slate400,
   },
   listingTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: palette.slate50,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -338,10 +346,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
   },
-  emptyIcon: {
-    fontSize: 48,
-    color: palette.slate300,
-  },
+
   centered: {
     flex: 1,
     alignItems: 'center',

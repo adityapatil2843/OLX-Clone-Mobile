@@ -8,6 +8,8 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Platform,
+  StatusBar,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -59,6 +61,9 @@ export const AccountSideDrawer: React.FC<AccountSideDrawerProps> = ({
 }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const statusBarHeight = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0;
+  const topPadding = Math.max(insets.top, statusBarHeight) + 16;
+  const bottomPadding = Math.max(insets.bottom, 16);
   const { t } = useTranslation();
   const { locale, setLocale } = useAppStore();
   const [showLanguageModal, setShowLanguageModal] = useState(false);
@@ -89,6 +94,7 @@ export const AccountSideDrawer: React.FC<AccountSideDrawerProps> = ({
         visible={visible}
         animationType="fade"
         transparent={true}
+        statusBarTranslucent={true}
         onRequestClose={onClose}
       >
         <View style={styles.overlay}>
@@ -104,8 +110,8 @@ export const AccountSideDrawer: React.FC<AccountSideDrawerProps> = ({
             style={[
               styles.drawerPane,
               {
-                paddingTop: Math.max(insets.top, 16),
-                paddingBottom: Math.max(insets.bottom, 16),
+                paddingTop: topPadding,
+                paddingBottom: bottomPadding,
               },
             ]}
           >
@@ -357,6 +363,7 @@ export const AccountSideDrawer: React.FC<AccountSideDrawerProps> = ({
         visible={showLanguageModal}
         transparent={true}
         animationType="slide"
+        statusBarTranslucent={true}
         onRequestClose={() => setShowLanguageModal(false)}
       >
         <View style={styles.langOverlay}>

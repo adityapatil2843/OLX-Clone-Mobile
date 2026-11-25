@@ -1,13 +1,12 @@
 import React from 'react';
 import {
   View,
-  ScrollView,
   StyleSheet,
   ViewStyle,
   StatusBar,
-  ScrollViewProps,
   Platform,
 } from 'react-native';
+import { KeyboardAwareScrollView, KeyboardAwareScrollViewProps } from 'react-native-keyboard-controller';
 import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette, spacing } from '../../constants/tokens';
 
@@ -20,7 +19,8 @@ export interface ScreenContainerProps {
   backgroundColor?: string;
   statusBarStyle?: 'dark-content' | 'light-content';
   statusBarTranslucent?: boolean;
-  scrollViewProps?: ScrollViewProps;
+  scrollViewProps?: Partial<KeyboardAwareScrollViewProps>;
+  bottomOffset?: number;
   hasBottomTab?: boolean;
 }
 
@@ -34,6 +34,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   statusBarStyle = 'dark-content',
   statusBarTranslucent = false,
   scrollViewProps,
+  bottomOffset = 40,
   hasBottomTab = false,
 }) => {
   const insets = useSafeAreaInsets();
@@ -58,9 +59,10 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
         translucent={statusBarTranslucent}
       />
       {scrollable ? (
-        <ScrollView
+        <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          bottomOffset={bottomOffset}
           contentContainerStyle={[
             styles.scrollContent,
             hasBottomTab ? { paddingBottom: spacing.xl } : null,
@@ -69,7 +71,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
           {...scrollViewProps}
         >
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
         <View style={[styles.fixedContent, contentContainerStyle]}>{children}</View>
       )}

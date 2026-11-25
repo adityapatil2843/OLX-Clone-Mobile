@@ -17,7 +17,7 @@ import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { Badge } from '../../components/ui/Badge';
 import { LocationPicker } from '../../components/ui/LocationPicker';
-import { palette, radii, spacing } from '../../constants/tokens';
+import { palette, radii, spacing, imagePlaceholderBlurhash } from '../../constants/tokens';
 import { useAuthStore } from '../../stores/useAuthStore';
 import {
   useUserProfileQuery,
@@ -186,7 +186,8 @@ export default function ProfileScreen() {
                     source={{ uri: optimizeCloudinaryUrl(displayedUser.avatarUrl) }}
                     style={styles.avatarImage}
                     contentFit="cover"
-                    transition={150}
+                    placeholder={{ blurhash: imagePlaceholderBlurhash }}
+                    transition={200}
                   />
                 ) : displayedUser?.name ? (
                   <Text style={styles.avatarLargeText}>
@@ -237,7 +238,7 @@ export default function ProfileScreen() {
                 )}
               </View>
 
-              {/* REPLACED EMOJI 📍 WITH LUCIDE MapPin ICON WRAPPED IN A ROW */}
+              {/* Replaced with Lucide MapPin icon wrapped in a row */}
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
                 <MapPin size={14} color="#666" style={{ marginRight: 4 }} />
                 <Text style={styles.locationText}>

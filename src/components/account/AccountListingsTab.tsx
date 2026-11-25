@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  Share,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinary';
@@ -13,7 +14,8 @@ import { Listing } from '../../services/listings.service';
 import { palette, radii, spacing } from '../../constants/tokens';
 import { formatCurrencyINR, formatRelativeTime } from '../../utils/formatters';
 import { Badge } from '../ui/Badge';
-import { Camera, Plus, Zap, AlertCircle, RefreshCw, Eye, Pencil } from 'lucide-react-native';
+import { Camera, Plus, Zap, AlertCircle, RefreshCw, Pencil, MoreVertical } from 'lucide-react-native';
+import * as DropdownMenu from '../ui/AppDropdownMenu';
 
 export interface AccountListingsTabProps {
   listings: Listing[];
@@ -124,13 +126,15 @@ export const AccountListingsTab: React.FC<AccountListingsTabProps> = ({
 
             {/* Quick Actions Row */}
             <View style={styles.actionsRow}>
-              <TouchableOpacity
-                style={styles.actionBtnOutline}
-                onPress={() => router.push(`/listing/${item.id}`)}
-              >
-                <Eye size={14} color="#002f34" style={{ marginRight: 4 }} />
-                <Text style={styles.actionBtnOutlineText}>View</Text>
-              </TouchableOpacity>
+              {onBoostListing && item.status === 'ACTIVE' && (
+                <TouchableOpacity
+                  style={styles.actionBtnBoost}
+                  onPress={() => onBoostListing(item)}
+                >
+                  <Zap size={14} color="#002f34" style={{ marginRight: 4 }} />
+                  <Text style={styles.actionBtnBoostText}>Boost Ad</Text>
+                </TouchableOpacity>
+              )}
 
               <TouchableOpacity
                 style={styles.actionBtnOutline}
@@ -140,15 +144,46 @@ export const AccountListingsTab: React.FC<AccountListingsTabProps> = ({
                 <Text style={styles.actionBtnOutlineText}>Edit</Text>
               </TouchableOpacity>
 
-              {onBoostListing && item.status === 'ACTIVE' && (
-                <TouchableOpacity
-                  style={styles.actionBtnBoost}
-                  onPress={() => onBoostListing(item)}
-                >
-                  <Zap size={14} color="#002f34" style={{ marginRight: 4 }} />
-                  <Text style={styles.actionBtnBoostText}>Boost</Text>
-                </TouchableOpacity>
-              )}
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger>
+                  <TouchableOpacity style={styles.actionBtnMenu} accessibilityLabel="More actions">
+                    <MoreVertical size={16} color="#002f34" />
+                  </TouchableOpacity>
+                </DropdownMenu.Trigger>
+
+                <DropdownMenu.Content>
+                  <DropdownMenu.Item
+                    key="view-ad"
+                    onSelect={() => router.push(`/listing/${item.id}`)}
+                  >
+                    <DropdownMenu.ItemTitle>View Public Listing</DropdownMenu.ItemTitle>
+                    <DropdownMenu.ItemIcon ios={{ name: 'eye' }} />
+                  </DropdownMenu.Item>
+
+                  <DropdownMenu.Item
+                    key="share-ad"
+                    onSelect={() => {
+                      Share.share({
+                        message: `Check out "${item.title}" for ${formatCurrencyINR(item.price)} on Bazarr 360!`,
+                      });
+                    }}
+                  >
+                    <DropdownMenu.ItemTitle>Share Ad</DropdownMenu.ItemTitle>
+                    <DropdownMenu.ItemIcon ios={{ name: 'square.and.arrow.up' }} />
+                  </DropdownMenu.Item>
+
+                  <DropdownMenu.Item
+                    key="mark-sold"
+                    onSelect={() => {
+                      alert('To mark as sold or change status, please update the listing status in edit screen.');
+                      router.push(`/listing/edit/${item.id}`);
+                    }}
+                  >
+                    <DropdownMenu.ItemTitle>Mark as Sold</DropdownMenu.ItemTitle>
+                    <DropdownMenu.ItemIcon ios={{ name: 'checkmark.circle' }} />
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Root>
             </View>
           </View>
         );
@@ -250,6 +285,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     color: '#002f34',
+  },
+  actionBtnMenu: {
+    width: 34,
+    height: 34,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: palette.slate300,
+    backgroundColor: palette.pureWhite,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   centerContainer: {
     paddingVertical: spacing['3xl'],

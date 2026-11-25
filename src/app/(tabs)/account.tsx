@@ -5,7 +5,7 @@ import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { palette } from '../../constants/tokens';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useMyListingsQuery } from '../../hooks/useListings';
-import { useReelsQuery } from '../../hooks/useReels';
+import { useReelsQuery, useSavedReelsQuery, useSaveReelMutation } from '../../hooks/useReels';
 import { useWishlistQuery, useToggleWishlistMutation } from '../../hooks/useWishlist';
 import { Listing } from '../../services/listings.service';
 
@@ -18,7 +18,7 @@ import {
 } from '../../components/account/AccountContentTabs';
 import { AccountListingsTab } from '../../components/account/AccountListingsTab';
 import { AccountReelsTab } from '../../components/account/AccountReelsTab';
-import { AccountWishlistTab } from '../../components/account/AccountWishlistTab';
+import { AccountSavedTab } from '../../components/account/AccountSavedTab';
 import { AccountSideDrawer } from '../../components/account/AccountSideDrawer';
 import { BoostModal, BoostModalTarget } from '../../components/boost/BoostModal';
 
@@ -55,20 +55,40 @@ export default function AccountScreen() {
     refetch: refetchWishlist,
   } = useWishlistQuery();
 
+  const {
+    data: savedReelsData,
+    isLoading: isSavedReelsLoading,
+    error: savedReelsError,
+    isRefetching: isSavedReelsRefetching,
+    refetch: refetchSavedReels,
+  } = useSavedReelsQuery(1, 20, isAuthenticated);
+
   const toggleWishlistMutation = useToggleWishlistMutation();
+  const saveReelMutation = useSaveReelMutation();
 
   const listings = myListingsData?.data || [];
   const reels = myReelsData?.data || [];
   const wishlistItems = wishlistData?.data || [];
+  const savedReels = savedReelsData?.data || [];
+
+  const totalSavedCount =
+    (wishlistData?.meta?.total ?? wishlistItems.length) +
+    (savedReelsData?.meta?.total ?? savedReels.length);
 
   const isRefreshing =
-    isListingsRefetching || isReelsRefetching || isWishlistRefetching;
+    isListingsRefetching ||
+    isReelsRefetching ||
+    isWishlistRefetching ||
+    isSavedReelsRefetching;
 
   const handleRefreshAll = useCallback(() => {
     refetchListings();
     if (user?.id) refetchReels();
-    refetchWishlist();
-  }, [refetchListings, refetchReels, refetchWishlist, user?.id]);
+    if (isAuthenticated) {
+      refetchWishlist();
+      refetchSavedReels();
+    }
+  }, [refetchListings, refetchReels, refetchWishlist, refetchSavedReels, user?.id, isAuthenticated]);
 
   const handleEditProfile = () => {
     if (user?.id) {
@@ -90,6 +110,13 @@ export default function AccountScreen() {
     toggleWishlistMutation.mutate({
       listingId,
       isWishlisted: true,
+    });
+  };
+
+  const handleUnsaveReel = (reelId: string) => {
+    saveReelMutation.mutate({
+      reelId,
+      isSaved: true,
     });
   };
 
@@ -134,7 +161,7 @@ export default function AccountScreen() {
         onTabChange={setActiveTab}
         listingsCount={isAuthenticated ? listings.length : undefined}
         reelsCount={isAuthenticated ? reels.length : undefined}
-        savedCount={isAuthenticated ? wishlistItems.length : undefined}
+        savedCount={isAuthenticated ? totalSavedCount : undefined}
       />
 
       {/* ── Tab Views ── */}
@@ -159,12 +186,17 @@ export default function AccountScreen() {
         )}
 
         {activeTab === 'saved' && (
-          <AccountWishlistTab
-            items={wishlistItems}
-            isLoading={isWishlistLoading}
-            error={wishlistError}
-            onRefresh={refetchWishlist}
-            onRemoveItem={handleRemoveWishlistItem}
+          <AccountSavedTab
+            listings={wishlistItems}
+            isListingsLoading={isWishlistLoading}
+            listingsError={wishlistError}
+            onRefreshListings={refetchWishlist}
+            onRemoveListing={handleRemoveWishlistItem}
+            reels={savedReels}
+            isReelsLoading={isSavedReelsLoading}
+            reelsError={savedReelsError}
+            onRefreshReels={refetchSavedReels}
+            onUnsaveReel={handleUnsaveReel}
           />
         )}
       </View>
