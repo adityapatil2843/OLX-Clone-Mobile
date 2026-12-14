@@ -18,7 +18,7 @@
     },
     "android": {
       "icon": "./assets/images/logo-1.png",
-      "package": "com.nivora.app",
+      "package": "com.nivora.mobile",
       
       "adaptiveIcon": {
         "backgroundColor": "#0758E5",
