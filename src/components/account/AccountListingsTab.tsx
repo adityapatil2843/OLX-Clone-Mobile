@@ -164,7 +164,7 @@ export const AccountListingsTab: React.FC<AccountListingsTabProps> = ({
                     key="share-ad"
                     onSelect={() => {
                       Share.share({
-                        message: `Check out "${item.title}" for ${formatCurrencyINR(item.price)} on Bazarr 360!`,
+                        message: `Check out "${item.title}" for ${formatCurrencyINR(item.price)} on Nivora!`,
                       });
                     }}
                   >

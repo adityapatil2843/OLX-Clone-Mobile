@@ -70,7 +70,7 @@ export const AccountSideDrawer: React.FC<AccountSideDrawerProps> = ({
   const { data: balanceData, isLoading: isBalanceLoading } = useWalletBalanceQuery();
 
   const handleLogout = () => {
-    Alert.alert('Log Out', 'Are you sure you want to log out from Bazarr 360?', [
+    Alert.alert('Log Out', 'Are you sure you want to log out from Nivora?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Log Out',

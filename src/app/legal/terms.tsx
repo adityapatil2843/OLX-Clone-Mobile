@@ -6,20 +6,20 @@ export default function TermsScreen() {
   return (
     <PolicyScreen
       title="Terms & Conditions"
-      intro="By using Bazarr360, you agree to follow these marketplace community rules and terms of service."
+      intro="By using Nivora, you agree to follow these marketplace community rules and terms of service."
       webUrl={LEGAL_URLS.TERMS_AND_CONDITIONS}
       sections={[
         {
           title: 'Marketplace Nature',
-          body: 'Bazarr360 is a video-first classifieds platform connecting independent buyers and sellers. Bazarr360 does not hold inventory, broker transactions, or act as an escrow agent.',
+          body: 'Nivora is a video-first classifieds platform connecting independent buyers and sellers. Nivora does not hold inventory, broker transactions, or act as an escrow agent.',
         },
         {
           title: 'Eligibility & Minimum Age',
-          body: 'You must be at least 13 years of age to register and use Bazarr360.',
+          body: 'You must be at least 13 years of age to register and use Nivora.',
         },
         {
           title: 'User Accounts & Content Ownership',
-          body: 'Users are responsible for keeping credentials secure and providing accurate information. You retain ownership of uploaded photos and reels, granting Bazarr360 a limited license to display them for marketplace operations.',
+          body: 'Users are responsible for keeping credentials secure and providing accurate information. You retain ownership of uploaded photos and reels, granting Nivora a limited license to display them for marketplace operations.',
         },
         {
           title: 'Prohibited Items & Activities',

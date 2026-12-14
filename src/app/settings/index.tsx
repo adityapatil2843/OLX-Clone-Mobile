@@ -149,7 +149,7 @@ export default function SettingsScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert('Log Out', 'Are you sure you want to log out from Bazarr 360?', [
+    Alert.alert('Log Out', 'Are you sure you want to log out from Nivora?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Log Out',
@@ -381,7 +381,7 @@ export default function SettingsScreen() {
           >
             <View style={styles.settingTextContainer}>
               <Text style={styles.settingTitle}>Privacy Policy</Text>
-              <Text style={styles.settingSubtitle}>How Bazarr360 collects, protects, and uses your data</Text>
+              <Text style={styles.settingSubtitle}>How Nivora collects, protects, and uses your data</Text>
             </View>
             <ExternalLink size={16} color={palette.slate400} />
           </TouchableOpacity>
@@ -539,7 +539,7 @@ export default function SettingsScreen() {
               Sign in to save your default location, chat with sellers, save favorites, and post video reels.
             </Text>
             <AppButton
-              title="Sign In to Bazarr 360"
+              title="Sign In to Nivora"
               onPress={() => router.push('/(auth)/login')}
               variant="primary"
               size="sm"
@@ -551,7 +551,7 @@ export default function SettingsScreen() {
 
       {/* Footer Branding */}
       <View style={styles.versionFooter}>
-        <Text style={styles.versionFooterTitle}>Bazarr 360 India</Text>
+        <Text style={styles.versionFooterTitle}>Nivora India</Text>
         <Text style={styles.versionFooterSubtitle}>Connecting Local Buyers & Sellers via Video</Text>
       </View>
 
@@ -584,7 +584,7 @@ export default function SettingsScreen() {
                 <View>
                   <Text style={styles.modalHeading}>1. Information We Collect</Text>
                   <Text style={styles.modalParagraph}>
-                    Bazarr 360 collects account information (name, email, phone number), location data (state,
+                    Nivora collects account information (name, email, phone number), location data (state,
                     district/city) to enable geographic marketplace listings and relevant feeds, and uploaded media
                     (photos, product video reels).
                   </Text>
@@ -611,8 +611,8 @@ export default function SettingsScreen() {
                 <View>
                   <Text style={styles.modalHeading}>1. Marketplace Nature</Text>
                   <Text style={styles.modalParagraph}>
-                    Bazarr 360 is a consumer-to-consumer classifieds and video reels platform connecting buyers and
-                    sellers. Bazarr 360 does not hold inventory or act as an escrow agent.
+                    Nivora is a consumer-to-consumer classifieds and video reels platform connecting buyers and
+                    sellers. Nivora does not hold inventory or act as an escrow agent.
                   </Text>
                   <Text style={styles.modalHeading}>2. Prohibited Content</Text>
                   <Text style={styles.modalParagraph}>

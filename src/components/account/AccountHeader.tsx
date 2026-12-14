@@ -50,7 +50,7 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({
             <Text style={styles.guestAvatarText}>👤</Text>
           </View>
           <View style={styles.guestInfo}>
-            <Text style={styles.guestTitle}>Welcome to Bazarr 360</Text>
+            <Text style={styles.guestTitle}>Welcome to Nivora</Text>
             <Text style={styles.guestSubtitle}>
               Sign in to manage your listings, reels, and saved items.
             </Text>

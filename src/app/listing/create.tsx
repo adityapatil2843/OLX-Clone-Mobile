@@ -71,7 +71,7 @@ export default function CreateListingScreen() {
           <Lock size={44} color="#002f34" style={{ marginBottom: 12 }} />
           <Text style={styles.authPromptTitle}>Sign in required</Text>
           <Text style={styles.authPromptSubtitle}>
-            You must be logged in to post listings or share video reels on Bazarr 360.
+            You must be logged in to post listings or share video reels on Nivora.
           </Text>
           <AppButton
             title="Sign In to Continue"
@@ -245,7 +245,7 @@ export default function CreateListingScreen() {
       Alert.alert(
         'Success!',
         selectedReelVideoUri
-          ? 'Your product listing and video reel are now live on Bazarr 360!'
+          ? 'Your product listing and video reel are now live on Nivora!'
           : 'Your product listing has been published!',
         [
           {

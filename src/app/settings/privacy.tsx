@@ -17,7 +17,7 @@ export default function PrivacySettingsScreen() {
   const handleRequestDeletion = () => {
     Alert.alert(
       'Request Account Deletion',
-      `Are you sure you want to request permanent deletion of your Bazarr360 account (${user?.email || user?.name || 'User'})?\n\nYour account will be deactivated and permanently deleted within 30 days.`,
+      `Are you sure you want to request permanent deletion of your Nivora account (${user?.email || user?.name || 'User'})?\n\nYour account will be deactivated and permanently deleted within 30 days.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -37,9 +37,9 @@ export default function PrivacySettingsScreen() {
   };
 
   const handleEmailSupport = () => {
-    const subject = encodeURIComponent('Account Deletion Request - Bazarr360');
+    const subject = encodeURIComponent('Account Deletion Request - Nivora');
     const body = encodeURIComponent(
-      `Hello Bazarr360 Support,\n\nI request the permanent deletion of my Bazarr360 account and all associated personal data.\n\nRegistered Name: ${user?.name || ''}\nRegistered Email: ${user?.email || ''}\nRegistered Phone: ${user?.phone || ''}\n\nThank you.`
+      `Hello Nivora Support,\n\nI request the permanent deletion of my Nivora account and all associated personal data.\n\nRegistered Name: ${user?.name || ''}\nRegistered Email: ${user?.email || ''}\nRegistered Phone: ${user?.phone || ''}\n\nThank you.`
     );
     Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`).catch(() => {
       Alert.alert('Support Email', `Please email your deletion request to ${SUPPORT_EMAIL}`);
@@ -68,7 +68,7 @@ export default function PrivacySettingsScreen() {
 
         <Text style={styles.heading}>Your Privacy Choices</Text>
         <Text style={styles.body}>
-          You retain complete ownership over your information on Bazarr360. You can review our Privacy Policy, update profile details, or permanently request deletion of your account and all associated marketplace data.
+          You retain complete ownership over your information on Nivora. You can review our Privacy Policy, update profile details, or permanently request deletion of your account and all associated marketplace data.
         </Text>
 
         <Text style={styles.heading}>What Deletion Means</Text>

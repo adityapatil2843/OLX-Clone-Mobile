@@ -28,7 +28,7 @@ export default function SupportScreen() {
       />
       <View style={styles.content}>
         <Text style={styles.intro}>
-          Find answers to common questions or contact the Bazarr360 support team in Pune, Maharashtra.
+          Find answers to common questions or contact the Nivora support team in Pune, Maharashtra.
         </Text>
 
         {/* FAQs */}
@@ -98,7 +98,7 @@ export default function SupportScreen() {
         </View>
 
         <Text style={styles.note}>
-          Security Notice: Bazarr360 staff will never ask for your password, OTP, UPI PIN, or bank credentials.
+          Security Notice: Nivora staff will never ask for your password, OTP, UPI PIN, or bank credentials.
         </Text>
       </View>
     </ScreenContainer>

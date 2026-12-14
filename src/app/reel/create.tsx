@@ -534,7 +534,7 @@ export default function CreateReelScreen() {
           </View>
           <Text style={styles.authPromptTitle}>Sign in required</Text>
           <Text style={styles.authPromptSubtitle}>
-            You must be logged in to create and share video reels on Bazarr 360.
+            You must be logged in to create and share video reels on Nivora.
           </Text>
           <AppButton
             title="Sign In to Continue"

@@ -151,7 +151,7 @@ export default function ListingsScreen() {
       {/* Top Location & Notification Bar (OLX Header Style) */}
       <View style={styles.topBar}>
         <View style={styles.brandContainer}>
-          <Text style={styles.brandTitle}>Bazarr 360</Text>
+          <Text style={styles.brandTitle}>Nivora</Text>
           <Text style={styles.brandSubtitle}>INDIA</Text>
         </View>
 

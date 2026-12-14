@@ -95,7 +95,7 @@ export default function RegisterScreen() {
 
       <View style={styles.content}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>Join Bazarr 360</Text>
+          <Text style={styles.title}>Join Nivora</Text>
           <Text style={styles.subtitle}>
             {"Connect with millions of buyers & sellers in India's video marketplace."}
           </Text>

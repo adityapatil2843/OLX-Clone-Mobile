@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Bazarr 360",
+    "appName": "Nivora",
     "tagline": "India's Video-First Marketplace",
     "searchPlaceholder": "Search cars, mobiles, jobs, electronics...",
     "retry": "Try Again",
@@ -22,7 +22,7 @@
     "account": "Account"
   },
   "auth": {
-    "loginTitle": "Welcome to Bazarr 360",
+    "loginTitle": "Welcome to Nivora",
     "loginSubtitle": "Enter your 10-digit mobile number to continue",
     "phoneNumberLabel": "Phone Number",
     "phonePlaceholder": "Enter 10-digit number",

@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Bazarr 360",
-    "slug": "mandi-live",
+    "name": "Nivora",
+    "slug": "nivora",
     "description": "A video-first marketplace for classifieds, reels, profiles, chat, and location discovery in India.",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo-1.png",
-    "scheme": "bazaar360",
+    "scheme": "nivora",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/logo-1.png",
@@ -18,7 +18,7 @@
     },
     "android": {
       "icon": "./assets/images/logo-1.png",
-      "package": "com.bazaar360.app",
+      "package": "com.nivora.app",
       
       "adaptiveIcon": {
         "backgroundColor": "#0758E5",
@@ -62,7 +62,7 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow Bazarr 360 to use your location to automatically detect your state and district."
+          "locationAlwaysAndWhenInUsePermission": "Allow Nivora to use your location to automatically detect your state and district."
         }
       ]
     ],

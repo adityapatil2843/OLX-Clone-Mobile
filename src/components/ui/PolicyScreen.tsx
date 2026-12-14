@@ -37,7 +37,7 @@ export function PolicyScreen({
             onPress={() => openExternalUrl(webUrl)}
             activeOpacity={0.8}
             accessibilityRole="link"
-            accessibilityLabel={`Open ${title} on official Bazarr360 website`}
+            accessibilityLabel={`Open ${title} on official Nivora website`}
           >
             <ExternalLink size={16} color="#002f34" />
             <Text style={styles.webButtonText}>View Full Official Policy on Web</Text>
@@ -53,7 +53,7 @@ export function PolicyScreen({
 
         <View style={styles.footerInfo}>
           <Text style={styles.updated}>Last updated: November 2026</Text>
-          <Text style={styles.location}>Bazarr360 - Pune, Maharashtra, India</Text>
+          <Text style={styles.location}>Nivora - Pune, Maharashtra, India</Text>
         </View>
       </ScrollView>
     </ScreenContainer>

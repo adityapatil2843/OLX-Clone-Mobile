@@ -72,7 +72,7 @@ export default function ListingDetailScreen() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Check out "${listing.title}" for ${formatCurrencyINR(listing.price)} on Bazarr 360!`,
+        message: `Check out "${listing.title}" for ${formatCurrencyINR(listing.price)} on Nivora!`,
       });
     } catch {
       // User cancelled

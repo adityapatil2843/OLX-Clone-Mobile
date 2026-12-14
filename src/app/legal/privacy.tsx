@@ -6,7 +6,7 @@ export default function PrivacyPolicyScreen() {
   return (
     <PolicyScreen
       title="Privacy Policy"
-      intro="This policy explains how Bazarr360 handles information when you use our marketplace, listings, reels, profiles, and chat features in India."
+      intro="This policy explains how Nivora handles information when you use our marketplace, listings, reels, profiles, and chat features in India."
       webUrl={LEGAL_URLS.PRIVACY_POLICY}
       sections={[
         {
@@ -15,7 +15,7 @@ export default function PrivacyPolicyScreen() {
         },
         {
           title: 'Third-Party Tracking Disclosure',
-          body: 'Bazarr360 currently does not use third-party advertising SDKs, tracking pixels, Google Analytics, Firebase, or external push notification providers.',
+          body: 'Nivora currently does not use third-party advertising SDKs, tracking pixels, Google Analytics, Firebase, or external push notification providers.',
         },
         {
           title: 'Location Information',
@@ -31,7 +31,7 @@ export default function PrivacyPolicyScreen() {
         },
         {
           title: 'Children (Minimum Age: 13)',
-          body: 'Bazarr360 is intended strictly for users aged 13 and above. We do not knowingly collect personal data from minors under 13.',
+          body: 'Nivora is intended strictly for users aged 13 and above. We do not knowingly collect personal data from minors under 13.',
         },
         {
           title: 'Contact & Support',

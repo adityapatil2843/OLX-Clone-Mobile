@@ -1,5 +1,5 @@
 /**
- * Bazarr360 - Official Live Web & Support URLs
+ * Nivora - Official Live Web & Support URLs
  * Production Domain: https://www.bazarr360.in
  */
 

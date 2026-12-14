@@ -59,7 +59,7 @@ export default function LoginScreen() {
             placeholder={{ blurhash: imagePlaceholderBlurhash }}
             transition={200}
           />
-          <Text style={styles.title}>{t('auth.loginTitle', 'Welcome to Bazarr 360')}</Text>
+          <Text style={styles.title}>{t('auth.loginTitle', 'Welcome to Nivora')}</Text>
           <Text style={styles.subtitle}>
             Sign in to access your saved listings, chats, and posted ads.
           </Text>
