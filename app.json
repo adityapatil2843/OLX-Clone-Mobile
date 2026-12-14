@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Nivora",
-    "slug": "nivora",
+    "slug": "mandi-live",
     "description": "A video-first marketplace for classifieds, reels, profiles, chat, and location discovery in India.",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,29 +19,32 @@
     "android": {
       "icon": "./assets/images/logo-1.png",
       "package": "com.nivora.mobile",
-      
       "adaptiveIcon": {
         "backgroundColor": "#0758E5",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "intentFilters": [
-  {
-    "action": "VIEW",
-    "autoVerify": true,
-    "data": [
-      {
-        "scheme": "https",
-        "host": "bazarr360.in",
-        "pathPrefix": "/reels"
-      }
-    ],
-    "category": [
-      "BROWSABLE",
-      "DEFAULT"
-    ]
-  }
-]
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "bazarr360.in",
+              "pathPrefix": "/reels"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "output": "static",
